@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>หลินเยว่ · HUD</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #041411;
+      color: #fff3d6;
+      font:
+        14px Tahoma,
+        sans-serif;
+      overflow: hidden;
+    }
+    header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-bottom: 1px solid #7a6843;
+    }
+    button {
+      background: #0c2927;
+      color: inherit;
+      border: 1px solid #48675a;
+      padding: 7px 13px;
+      border-radius: 5px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover,
+    button.sel {
+      color: #fff3bd;
+      border-color: #e6c079;
+      background: #16564a;
+    }
+    header b {
+      color: #efcf8a;
+      margin-right: 11px;
+    }
+    header span {
+      width: 1px;
+      height: 25px;
+      background: #48675a;
+      margin: 0 5px;
+    }
+    main {
+      height: calc(100vh - 62px);
+      position: relative;
+    }
+    #world {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1670px;
+      height: 942px;
+      background: url(assets/Field.png) center/cover;
+      transform-origin: center;
+      overflow: hidden;
+      --gold: #ffda85;
+      --mint: #8effd3;
+      text-shadow:
+        0 1px 3px #000,
+        0 0 3px #000;
+    }
+    .plate {
+      background: linear-gradient(
+        112deg,
+        #103e34 0%,
+        #062723 42%,
+        #041918 100%
+      );
+      border: 2px solid #dbad54;
+      box-shadow:
+        inset 0 0 0 2px #02140e,
+        inset 0 0 0 3px #856d36,
+        0 4px 9px #00171290;
+      border-radius: 12px;
+    }
+    #me {
+      position: absolute;
+      left: 6px;
+      top: 7px;
+      width: 370px;
+      padding: 9px 14px 13px 120px;
+      min-height: 131px;
+    }
+    .head,
+    .flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .head {
+      font-size: 19px;
+      font-weight: bold;
+      color: var(--gold);
+    }
+    .head small {
+      font-size: 14px;
+      color: #fff2cf;
+      font-weight: 400;
+    }
+    .orb {
+      position: absolute;
+      left: 4px;
+      top: 5px;
+      border-radius: 50%;
+      width: 108px;
+      height: 108px;
+      background: #10251f;
+      border: 3px solid #9a773f;
+      box-shadow:
+        0 0 0 2px #ffda85,
+        0 4px 8px #000;
+    }
+    .orb:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: url(assets/Field.png) -10px -8px/1670px 942px;
+    }
+    .lvl {
+      position: absolute;
+      top: 95px;
+      left: 28px;
+      background: #0a211e;
+      padding: 2px 11px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+    .meter {
+      position: relative;
+      background: #041412;
+      border: 1px solid #957542;
+      border-radius: 4px;
+      overflow: hidden;
+      height: 21px;
+      margin-top: 4px;
+      isolation: isolate;
+    }
+    .meter i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(#f38b76, #d5453e 34%, #982121 90%, #e65944);
+      box-shadow: inset 0 1px #ffffff77;
+    }
+    .meter .flex {
+      position: absolute;
+      inset: 0 6px;
+      font-size: 14px;
+    }
+    .qi i {
+      width: 85.1%;
+      background: linear-gradient(#8bdeff, #2284b2 35%, #15578c 90%, #6fd2f5);
+    }
+    .job i {
+      width: 58.2%;
+      background: linear-gradient(#a3ffdd, #2ab792 50%, #15816b);
+    }
+    .main i {
+      width: 62.34%;
+      background: linear-gradient(#ffe5a1, #edac3a 47%, #b56e24);
+    }
+    .xp {
+      margin-top: 7px;
+      font-size: 13px;
+    }
+    .xp .meter {
+      height: 8px;
+      margin-top: 3px;
+    }
+    .xp .meter:after,
+    .foot .meter:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0 calc(10% - 2px),
+        #04100fc9 calc(10% - 2px) 10%
+      );
+    }
+    .job {
+      color: var(--mint);
+    }
+    .main {
+      color: var(--gold);
+    }
+    .foot {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      height: 19px;
+      background: #041c19fa;
+      width: 100%;
+      padding: 2px 11px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .foot .meter {
+      flex: 1;
+      margin: 0;
+      height: 11px;
+    }
+    .foot .meter.job {
+      border-color: #386f61;
+    }
+    .foot .meter.job:after {
+      background-size: 100% 100%;
+    }
+    .foot label {
+      width: 149px;
+      text-align: center;
+    }
+    .foot em {
+      font-style: normal;
+      width: 67px;
+      text-align: right;
+    }
+    .foot.job {
+      bottom: 19px;
+    }
+    .B .foot,
+    .C .foot.main {
+      display: flex;
+    }
+    .B .xp,
+    .C .xp.main,
+    .D .xp {
+      display: none;
+    }
+    #book {
+      position: absolute;
+      left: 385px;
+      top: 18px;
+      border-radius: 50%;
+      width: 53px;
+      height: 53px;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#eacbfe 74%, #142125 0);
+      border: 1px solid #f5cf7e;
+      box-shadow: 0 2px 6px #000;
+      padding: 0;
+    }
+    #book img {
+      background: #102524;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      padding: 6px;
+      image-rendering: pixelated;
+    }
+    #book small {
+      position: absolute;
+      top: 46px;
+      color: #f6dbff;
+      background: #0b1c1d;
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+    .D .orb {
+      background: conic-gradient(#ffce61 62.34%, #282718 0);
+      border: 1px solid #f0bd68;
+      box-shadow: 0 0 0 2px #071312;
+    }
+    .D .orb:before {
+      inset: 12px;
+      background-position: -19px -14px;
+    }
+    .D .orb:after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: conic-gradient(#59f9c4 58.2%, #082526 0);
+      mask: radial-gradient(closest-side, transparent 86%, black 88%);
+    }
+    .dots {
+      display: none;
+    }
+    .B .dots,
+    .D .dots {
+      display: flex;
+      color: #e6c37e;
+      font-size: 13px;
+      margin-top: 6px;
+      justify-content: space-between;
+    }
+    #effects {
+      display: flex;
+      gap: 6px;
+      position: absolute;
+      left: 15px;
+      top: calc(100% + 10px);
+    }
+    .fx {
+      width: 35px;
+      height: 35px;
+      border-radius: 5px;
+      border: 1px solid #95edac;
+      background: #06251f;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 2px 4px #0c1b18;
+    }
+    .fx img,
+    .ally img {
+      width: 29px;
+      height: 29px;
+      image-rendering: pixelated;
+    }
+    .fx span {
+      position: absolute;
+      right: 0;
+      bottom: -7px;
+      font-size: 12px;
+      padding: 0 3px;
+      background: #071512e6;
+      border-radius: 4px;
+    }
+    .fx.bad {
+      margin-left: 9px;
+      border-color: #ff8772;
+      background: #441419;
+      color: #ffc0a9;
+    }
+    #team {
+      position: absolute;
+      top: calc(100% + 75px);
+      left: 12px;
+      width: 182px;
+    }
+    .ally {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #062120ea;
+      border: 1px solid #a08c54;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      padding: 4px 7px;
+    }
+    .ally div {
+      flex: 1;
+    }
+    .ally small {
+      color: #efd089;
+      float: right;
+    }
+    .ally i {
+      display: block;
+      background: #102624;
+      height: 6px;
+      margin-top: 3px;
+      border-radius: 2px;
+    }
+    .ally i:before {
+      content: "";
+      display: block;
+      width: var(--hp);
+      background: #ea6758;
+      height: 100%;
+      border-radius: 2px;
+    }
+    .B .raise {
+      display: block;
+    }
+    .raise {
+      position: absolute;
+      bottom: 38px;
+      width: 100%;
+      height: 105px;
+      background: url(assets/Field.png) 0 -837px/1670px 942px;
+      display: none;
+    }
+    #tip {
+      position: absolute;
+      z-index: 5;
+      display: none;
+      padding: 13px 18px;
+      white-space: pre-line;
+      font-size: 16px;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+    #tip::first-line {
+      color: var(--gold);
+    }
+    [data-tip] {
+      cursor: help;
+    }
+    .full .main i {
+      width: 100%;
+    }
+    .full.D .orb {
+      background: #ffca5d;
+    }
+    .full #up {
+      display: block;
+    }
+    #up {
+      display: none;
+      position: absolute;
+      left: 378px;
+      top: 101px;
+      color: #ffe6a1;
+      border-color: #f7c557;
+      background: #482d0d;
+      box-shadow: 0 0 15px #ffc1448c;
+    }
+    @media (max-width: 990px) {
+      header {
+        font-size: 12px;
+        gap: 4px;
+      }
+      header b {
+        display: none;
+      }
+      button {
+        padding: 5px;
+      }
+    }
+    #book {
+      width: 61px;
+      height: 61px;
+      background: conic-gradient(#ffdf8a var(--learn, 74%), #152721 0);
+      cursor: pointer;
+    }
+    #book small {
+      font-size: 14px;
+      white-space: nowrap;
+      top: 57px;
+      color: #ffd985;
+      border: 1px solid #a68a4e;
+      padding: 1px 8px;
+    }
+    #book:hover,
+    #book.active {
+      box-shadow: 0 0 15px #ffe799;
+    }
+    #book svg {
+      pointer-events: none;
+    }
+    #summary {
+      position: absolute;
+      top: 185px;
+      left: 246px;
+      width: 350px;
+      z-index: 4;
+      padding: 13px 17px;
+      color: #fcd78a;
+      font-size: 19px;
+    }
+    #summary .xp {
+      display: block;
+      font-size: 16px;
+      margin: 13px 0;
+    }
+    #summary .meter {
+      height: 10px;
+    }
+    #painting {
+      height: 127px;
+      background: url(assets/Train.png) -89px -171px/1285px 724px;
+      border-radius: 7px;
+      margin-top: 10px;
+    }
+    #learn {
+      width: var(--learn, 74%);
+      background: linear-gradient(#f5d49c, #ce8c32);
+    }
+    #choose,
+    #library button {
+      width: 100%;
+      font-size: 16px;
+      margin: 3px 0;
+    }
+    #choose {
+      background: #13574a;
+      border: 1px solid #bba164;
+    }
+    #hidePanel {
+      font-size: 19px;
+      padding: 0 9px;
+    }
+    #summary #library button {
+      font-size: 14px;
+      text-align: left;
+    }
+    .E #me > .xp,
+    .F #me > .xp,
+    .G #me > .xp {
+      display: none;
+    }
+    .E #me > .xp {
+      display: block;
+      position: absolute;
+      top: 84px;
+      width: 104px;
+    }
+    .E #me > .xp b {
+      font-size: 0;
+    }
+    .E #me > .xp b:before {
+      font-size: 13px;
+      content: "MAIN";
+    }
+    .E #me > .xp.job b:before {
+      content: "JOB";
+    }
+    .E #me > .xp.job {
+      right: 14px;
+    }
+    .E #me > .xp .meter {
+      height: 9px;
+    }
+    .F .dots,
+    .G .dots {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: #f1d18b;
+      font-size: 13px;
+    }
+    .F .foot {
+      display: flex;
+      width: 500px;
+      left: 585px;
+      height: 23px;
+      bottom: 98px;
+      border: 1px solid #b89452;
+      border-bottom: 0;
+      border-radius: 7px 7px 0 0;
+    }
+    .F .foot.job {
+      bottom: 75px;
+      border: 1px solid #ad8a49;
+      border-top: 0;
+      border-radius: 0 0 6px 6px;
+    }
+    .F .foot.main {
+      bottom: 121px;
+    }
+    .F .foot.job {
+      bottom: 98px;
+    }
+    .G .foot {
+      display: flex;
+      width: 50%;
+      bottom: 0;
+    }
+    .G .foot.job {
+      right: 0;
+      border-left: 2px solid #cbac60;
+    }
+    .G .foot.main {
+      left: 0;
+    }
+    #up {
+      top: 108px;
+    }
+    main:fullscreen {
+      height: 100vh;
+    }
+    header {
+      overflow: auto;
+      white-space: nowrap;
+      justify-content: safe center;
+    }
+    @media (max-width: 1150px) {
+      header b {
+        display: none;
+      }
+      header button {
+        padding: 5px 8px;
+      }
+    }
+    #me {
+      width: 400px;
+      padding: 5px 13px 5px 119px;
+    }
+    #book {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 37px;
+      height: 37px;
+      margin-right: 8px;
+    }
+    #book svg {
+      width: 32px;
+      height: 32px;
+    }
+    .head {
+      justify-content: flex-start;
+    }
+    .head small {
+      margin-left: auto;
+      font-size: 15px;
+    }
+    .G .dots {
+      display: none;
+    }
+    #flames {
+      height: 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 3px;
+    }
+    #flames img {
+      width: 29px;
+      height: 29px;
+      image-rendering: pixelated;
+      filter: grayscale(1) sepia(0.85) opacity(0.42);
+    }
+    #flames img.lit {
+      filter: drop-shadow(0 0 4px #19caff88);
+    }
+    #up {
+      top: 98px;
+      left: 416px;
+    }
+    #levels {
+      display: flex;
+      gap: 4px;
+    }
+    #levels button {
+      padding: 6px 10px;
+    }
+    #summary {
+      top: 197px;
+    }
+    #me .orb {
+      top: 11px;
+    }
+    #me .lvl {
+      top: 105px;
+    }
+    #me .meter {
+      height: 20px;
+    }
+    #world #me > .xp {
+      display: none;
+    }
+    header {
+      display: none;
+    }
+    main {
+      height: 100vh;
+    }
+    #summary {
+      left: 214px;
+      top: 193px;
+    }
+    #painting {
+      display: block;
+      position: relative;
+      width: 100%;
+      background: url(assets/N2.png) -992px -262px/1672px 941px;
+      border: 1px solid #d4a850;
+      overflow: hidden;
+    }
+    #painting span {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 0 5px;
+      background: linear-gradient(transparent, #001514);
+      font-size: 18px;
+      color: #ffe4aa;
+    }
+    #painting:hover {
+      box-shadow: 0 0 10px #edc571;
+    }
+    #book {
+      --learn: 74%;
+    }
+    #summary {
+      top: 153px;
+      left: 216px;
+      width: 304px;
+    }
+    #painting {
+      background-size: 1906px 1073px;
+      background-position: -1239px -305px;
+      height: 126px;
+    }
+    #book {
+      background: #c19b4b;
+    }
+  </style>
+  <header>
+    <b>G　/　ระดับหลอมกายา</b>
+    <div id="levels"></div>
+    <span></span><button id="party" class="sel">ปาร์ตี้</button
+    ><button id="cap">EXP เต็ม</button><button id="fs">เต็มจอ</button>
+  </header>
+  <main>
+    <div id="world" class="C">
+      <div id="me" class="plate">
+        <div
+          class="orb"
+          data-tip="หลินเยว่ · สำนักกระบี่&#10;MAIN  62.34%　·　JOB  58.2%"
+        ></div>
+        <span class="lvl">Lv. 10</span>
+        <div class="head">
+          <button
+            id="book"
+            aria-label="ฝึกวิชา"
+            data-tip="ฝึกวิชา · ดูกายามังกร"
+          >
+            <svg viewBox="0 0 64 64" width="55" height="55" aria-hidden="true">
+              <circle cx="32" cy="32" r="31" fill="#07221e" />
+              <circle cx="32" cy="32" r="27" fill="#123a31" stroke="#a8884a" />
+              <g fill="#ffe3a1">
+                <circle cx="32" cy="16.5" r="6.1" />
+                <circle cx="32" cy="10" r="2.7" />
+                <path
+                  d="M22 27 Q32 19 42 27 L47 36 L54 35 Q57 35 54 39 L45 41 38 33 40 40 Q32 45 24 40 L26 33 19 41 10 39 Q7 35 10 35 L17 36Z"
+                />
+                <path
+                  d="M31 45 Q14 36 13 44 Q11 50 31 52 L47 49 Q54 46 49 42 Q45 39 31 45Z"
+                />
+              </g>
+              <path
+                d="M18 45 L38 51 M33 27 L29 33"
+                fill="none"
+                stroke="#916b32"
+                stroke-width="1.5"
+              />
+            </svg></button
+          >หลินเยว่<small id="realm">หลอมกายา · กลาง 1</small>
+        </div>
+        <div class="meter">
+          <i></i>
+          <div class="flex"><b>HP</b>395 / 395</div>
+        </div>
+        <div class="meter qi">
+          <i></i>
+          <div class="flex"><b>QI</b>120 / 141</div>
+        </div>
+        <div class="xp main" data-tip="ระดับตัวละคร · MAIN">
+          <div class="flex">
+            <b>MAIN　หลอมกายา</b><span class="pct">62.34%</span>
+          </div>
+          <div class="meter main"><i></i></div>
+        </div>
+        <div
+          class="xp job"
+          data-tip="วิชาสำนัก · กระบี่วายุ Lv.13&#10;JOB EXP　58.2%"
+        >
+          <div class="flex"><b>JOB　กระบี่วายุ Lv.13</b>58.2%</div>
+          <div class="meter job"><i></i></div>
+        </div>
+        <div id="flames" role="img"></div>
+        <div class="dots">
+          <span id="dot">กระบี่วายุ Lv.13</span
+          ><span class="job">JOB 58.2%</span>
+        </div>
+        <div id="effects"></div>
+        <div id="team"></div>
+      </div>
+
+      <section class="plate" id="summary" hidden>
+        <div class="flex">
+          <b>เคล็ดบำเพ็ญที่กำลังฝึก</b
+          ><button id="hidePanel" aria-label="ปิด">×</button>
+        </div>
+        <button id="painting" aria-label="เปิดกายามังกรในหน้าบำเพ็ญ">
+          <span>กายามังกร　↗</span>
+        </button>
+        <div id="info" hidden>
+          <div class="xp">
+            <div class="flex">
+              <span>เคล็ดบำเพ็ญ　Lv.10</span><span>74%</span>
+            </div>
+            <div class="meter"><i id="learn"></i></div>
+          </div>
+          <p style="font-size: 15px; color: #fff1cf">
+            เสริมพลังชีวิตและการป้องกัน
+          </p>
+        </div>
+        <div style="font-size: 14px; text-align: center; margin: 12px 0 2px">
+          ซ้าย เปิดหน้าบำเพ็ญ　·　ขวา ดูรายละเอียด
+        </div>
+      </section>
+      <button id="up">ทะลวงขั้น</button>
+      <div class="raise"></div>
+      <div class="foot job" data-tip="วิชาสำนัก · กระบี่วายุ Lv.13">
+        <label>JOB　กระบี่วายุ Lv.13</label>
+        <div class="meter job"><i></i></div>
+        <em>58.2%</em>
+      </div>
+      <div class="foot main" data-tip="ระดับตัวละคร · MAIN">
+        <label id="mainLabel">MAIN　Lv.10</label>
+        <div class="meter main"><i></i></div>
+        <em class="pct">62.34%</em>
+      </div>
+      <div id="tip" class="plate"></div>
+    </div>
+  </main>
+  <script>
+    const world = document.querySelector("#world"),
+      icons = [
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAWhJREFUSInVlbFOg1AUhv+KY3cjK4GBwVRxYGYwbC5MNn0A1yYmxAcwnfoSjZsPQBwYnDq0penAYNMV4+7aXAdyrlCucK7RwX+BHO79v3OAew7w39XTWWxbvqD77W7O2nusY/z6dC5jTgTBATUA1SxJZOxEmSKGxvoqtAawLV98XJ7h9MrD8mIt495qAAC4frmRMXM8AwAUlarMyb70AQRBGhUUsQFgLU2D0EUQls/SJMfb8xIAMJyOAAB3AB4JFhtUlZTyG3irAYLQlaYqkWkVZo5nEkI6Uu7GV8YcVWGHagWoRNlypQ3QlRYgCF08mCdaVWgB0iTHffHe+s7ZgDTJ5Z/UpeF09C20ATAne3nIVJBDo6p5ERvysCkB2928119sOiFt5v3FptYqGhVwIRxzJYAD4ZoDHfOAml8RG7XexDXvBKgg1Ow45iwAQYByBjhRJq8Af7KxZFu+ENmtUA2lX4X8mflP9Am5hs5zBU76fgAAAABJRU5ErkJggg==",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAARhJREFUSInNlcENgjAUhn8MV6cQTizAyYQJ3IBEdvDiAL24A8zgzZMknjqBF8IUDIAH8+qjtNgCJv4XwZTv573/lQI/VrAWKN6lPV03rVTccC349nz83Av0ZLJZCuZwWWSjNbMr0N9aFhnSsh6tm1WBKxzwDJmCnIJ3ojKHzKfAJg42wTmLTAL64/C4TMLvt6cTnESVhMB7bq/7k7UC1zc3SbWI941Lbx2NIv1+M/KeorSsFTSJcuMaHrRXyCRZZEiifNQ6HQ44hGwK1xWuDKYq0GfeBz4w0GXarb5wq4HPp2AKPjDgLVoLrgx4yDzUpXBjBfzbvhQOsI2mP5CWNTpRLYID2oHTtDKIBawbzhcOOJwHtsP8b/QClHzBknbf4fEAAAAASUVORK5CYII=",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAALlJREFUSIntVcENwyAQM1G+nSLKDnwzSjtGB2CMMkq+7BBlCgZIX6QkgdO1daVWql/IOoxtJAB+HUY72Hd2SetpDkbLtVrh0/X84BzUnJig7+ySbwiXAfY2bmYkLjqP5lPiCcUEDPHoPKY5mEMClvOEakXviCf3wK6i3D1DfJNgXw0LxYpY7tcDGNU8leAVlNwfDmC7B4CGcbk190Cloui8mpPEAWB9TfMHSstJwmICJtQfR4374/txB4S8v+ns6eZKAAAAAElFTkSuQmCC",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAASFJREFUSIndlD0OgkAQhQdjS21iS+hFGyoST+AZ8A40HIDGO8gFaDiBidU2Gms2tCbWHACrxf2bYSE2OtUSmO/N2xkG4NfDm5sYBnEvzrxlKGeJJVNJYRD3fp5+ngtAv1/Ykg/Xk1IhBmfHPQAA+HmKfm8IUKHD4/NleIeJKAKi+mK9At0FBadEFAHeMq9OMsifL6iTbGgeBu+KctT16BVRcLnRzgLCBW+ZJ9vV4U0VGbCuKI2RdR5FOW7bB+zum1G41YEOF6M4B251QE3LVLgh8G24IkBNS1NFClyMpwzH1stiDO7nqVG5DY6tF6XJLnPuci2ogL5bXODUegFAemALqnIhIq8XwwFvmYftlqnXIgf5H0yBY1OEWhbnuZX/T7wBFx7vQ5tNy0kAAAAASUVORK5CYII=",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAYBJREFUSInVlDFLw0AYht+UTqX+gM7h6iBYFIebBPsHhFIouIgOha4SlxYnMYv/wRZFcHDxFwh2yaBEBQcbMzhUcK44uHwuXkgud0ka4+AHGY67e973e+9ywB+XkWcTMzmFx57vaDnlPNCF/k50zgbpRFIFBFiGOrsb4CfXqcYSBZjJSQUGoIULQ6IjZVsq1zrwzB7C8x1D7Hl6OUX/7R1X6/vwfMeICehcqxyH4R9ry3i9sCJwQIooK3xmDyFikOHne2eohtYGAjI8LRKxR4bLpTzktEiS4NXbx8h/ESwW7ouEA0BJ1UFRcAAoZXEval54pg50V1GGy+9TTEDl/m71HoNGJdU5Mzlt3hzHHkEAKHu+YzAbtPRzt8NXtd52MblcAQ6fsTVHLInFTE7iE2NyezRqNanW6VKt06WwU2ZysqZj+qIJWdMx6aJKFBy1moGICiBEVHOJh8xMToNGBUcPn6i3XWwfLAZnMpfLJOdyHOT2tF38Cp4LlCZSCOjf1ze1+ELZECndPQAAAABJRU5ErkJggg==",
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAY5JREFUSInVlLFLAlEcxz93NET4PzQcVwSZImg3triHLiJiW7g4OEeCF/0P0ZaDtBTuLo5CINgNkiI4+RdERIqvod7xPM+L6oT6Tsfv3ft8f+/3fTz479LCApmGJeT3cNT5GVeFqDXTsMS4lhLjWkq8iYFQ/9v4DnzQTLJzjBiOOpqEtIpzANq9CPm7KyZ2AdDdfbovbSX8AQlvFee0inPavQjbmUPyd1c0sqWlvV/OSoUDqN0PmkkApvvlz84hXdcXMggckYR3qw63B5sA5PioATCbMY1XmNgF2r0IR7Hn4BN4Q5RwgER1D4Cu3XfXo/fXNLIlF+ztfuEEpmEJ2SVAwo66cBUsjabxijvzdF13w/bKN2QvXFXX7jONV3AypwBc9l4YjjqaX/e+Bn7w3OMrjqaTqO7haDqNbAlH0104LIavKjADqbPYFifnu9xcPLk1FS73qlfZ18Ar07DEb+CBBmHAVxqEBfc1CBMOAW9RGPBAgzDgKyXfeO+1NQ1LCKe8VA9Fa4WrJmuD/1m9A9ieGlw0u/D+AAAAAElFTkSuQmCC",
+      ],
+      team = document.querySelector("#team"),
+      tip = document.querySelector("#tip");
+    function resize() {
+      world.style.transform =
+        "translate(-50%,-50%) scale(" +
+        Math.min(innerWidth / 1670, world.parentElement.clientHeight / 942) +
+        ")";
+    }
+    onresize = resize;
+    resize();
+    effects.innerHTML = [
+      "เกราะปราณกระบี่",
+      "ก้าวเมฆา",
+      "ฟื้นฟูพลัง",
+      "ตรึงร่าง",
+    ]
+      .map(
+        (n, i) =>
+          '<div class="fx ' +
+          (i === 3 ? "bad" : "") +
+          '" data-tip="' +
+          n +
+          '"><img src="' +
+          icons[i] +
+          '"><span>' +
+          ["18s", "8s", "24s", "2s"][i] +
+          "</span></div>",
+      )
+      .join("");
+    team.innerHTML = ["ชิงหลัว", "ไป๋อวิ๋น"]
+      .map(
+        (n, i) =>
+          '<div class=ally><img src="' +
+          icons[i + 4] +
+          '"><div><small>Lv. ' +
+          [9, 11][i] +
+          "</small>" +
+          n +
+          '<i style="--hp:' +
+          [84, 61][i] +
+          '%"></i></div></div>',
+      )
+      .join("");
+    function mode(k) {
+      world.className = k + (cap.classList.contains("sel") ? " full" : "");
+      document
+        .querySelectorAll("[data-mode]")
+        .forEach((b) => b.classList.toggle("sel", b.dataset.mode === k));
+      dot.textContent =
+        k === "D"
+          ? "MAIN " + document.querySelector(".pct").textContent
+          : "กระบี่วายุ Lv.13";
+      tip.style.display = "none";
+    }
+    document
+      .querySelectorAll("[data-mode]")
+      .forEach((b) => (b.onclick = () => mode(b.dataset.mode)));
+    mode("G");
+    party.onclick = () => {
+      party.classList.toggle("sel");
+      team.hidden = !team.hidden;
+    };
+    cap.onclick = () => pick(9, !world.classList.contains("full"));
+    up.onclick = () => {
+      openPanel(true);
+      step.textContent = "ขั้นกลาง 9 → ขั้นปลาย 1";
+    };
+    fs.onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : world.parentElement.requestFullscreen();
+    document.onfullscreenchange = resize;
+    onkeydown = (e) => {
+      let k = e.key.toUpperCase();
+      if (/^[1-9]$/.test(k)) pick(+k);
+      if (k === "P") party.click();
+      if (k === "X") cap.click();
+    };
+    world.onpointermove = (e) => {
+      let t = e.target.closest("[data-tip]");
+      if (!t) {
+        tip.style.display = "none";
+        return;
+      }
+      let r = world.getBoundingClientRect(),
+        x = ((e.clientX - r.left) * 1670) / r.width,
+        y = ((e.clientY - r.top) * 942) / r.height;
+      tip.textContent =
+        t.dataset.tip.replace(
+          "62.34%",
+          document.querySelector(".pct").textContent,
+        ) +
+        (t.classList.contains("main")
+          ? "　" + document.querySelector(".pct").textContent
+          : "");
+      tip.style.display = "block";
+      tip.style.left = Math.min(x + 20, 1330) + "px";
+      tip.style.top = (y > 800 ? y - 110 : y + 25) + "px";
+    };
+    world.onpointerleave = () => (tip.style.display = "none");
+    const book = document.querySelector("#book"),
+      summary = document.querySelector("#summary");
+    function openPanel(on) {
+      info.hidden = true;
+      summary.hidden = !on;
+      book.classList.toggle("active", on);
+      tip.style.display = "none";
+      book.setAttribute("aria-expanded", on);
+    }
+    book.dataset.tip = "เคล็ดบำเพ็ญที่กำลังฝึก";
+    book.oncontextmenu = painting.oncontextmenu = (e) => {
+      e.preventDefault();
+      let show = summary.hidden || info.hidden;
+      openPanel(true);
+      info.hidden = !show;
+    };
+    book.onclick = () => openPanel(summary.hidden);
+    hidePanel.onclick = () => openPanel(false);
+    painting.onclick = () => {
+      openPanel(false);
+      parent.postMessage("cultivation", "*");
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!info.hidden) info.hidden = true;
+        else openPanel(false);
+      }
+      if ("numkjifg".includes(e.key.toLowerCase()))
+        parent.postMessage("key-" + e.key.toLowerCase(), "*");
+    });
+    up.onclick = () => parent.postMessage("break", "*");
+    const frames = [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABlElEQVR4nGNgGAUUAI8j//8zUAiYBtoRTJQ6gFJHMFHDAZQ4gokSS3fYMDIi810PkO4IJoYBBkzUMujvH/KigolUiySCH//HZjEzC4KProaqDmDg4ECJc5jFyEA3V4b2UeAKTXBaxhAMAiDHwBxEbCgwkWqxbqoIzniGRQcI/GP/xUB1B7iiZTNdcwQbFgogAAoFoywlokKBCZ8kLgNAPsUa9+YIeeTQINsByL5G9z2yj5EBsRbDAAsxipDjHJfvyQVM5GjC5Xv0dEFMQmQipADdt8gWEAL6aUoE1bAwUABamX+D6eq/rCjipEQRE7lBD7McnY0MQOmFUA3JRI7l1ARM+CRfrJVFqe/x+RibGCgqdjugthlIcgAIXJj+hoFUAAutc9PuEVTLREjBi6WijKzcDATjGx2A9LxapsxIsQNA4HTLEwYYQE/xuMRPdhP2PQgQ5QBQWliSfI+gI2AApJYY34MAUYpgQCL6NThLRc0RwSq/e8Y/hpenHxBtOckOgAGxqLv/mRj5EAI/fuDNNaNgUAMAUAaLuIIt8AoAAAAASUVORK5CYII=",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABjElEQVR4nOWXsU7DMBCGz9eQbGwwoKoDY6UKBEMXxNZ3QDwAQkgMzMzMHVh4BN6hGysLEjMSqrqwMjWljdG5tDGNG58dVxHil6LE1sX/d+dzpIjd8zeoU1irO/x1gKOrfVkrQAgIhACqAoEhAKpAYCgAXwgMCaAWTGNZK0DnugkbBcCfDKncs2l5THAATGN5eDPPkMwbUTGG5lyqgC4AtDAZH1zkzUbj9vH8rleEWwWECiLDTrc45yLkBupZL6Sbr4JQtThVQI65vtBi31cN181VBsA0lpQNGdNlKnsVCOQE6d3uYsA5Dcg9diTqdpZxdwNN2DaY3zW+1FVqYGlE5AKYzE3PrkIIJF8IDGmmz5s+08EAuCKILJkIb4AsmYiX/oj9eb2dbS2f6R1616bIFkAQr/cjCdBkH6+nxykMB0OABEqzJwmHPyPZ6rXg9Cwq7Lme+dIc7OauAAoC0xh2TvbUoHf5ewcHDxl8PL+zzX0AchCxnY/GY3WzNZxJkY87gWfyMx8l//XfEALoGz8OgNivQNYqAAAAAElFTkSuQmCC",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABcUlEQVR4nGMUi7rLMJCAaUBtZxh1AMMwiAKjLKX/A+YAI6jllDiCiWGAARO5GtF9DeIz/WT7TxcHGOEIct1cGQaaO8CIQHyTGgpM1LScmYUU00h0gH4aquV//0CwljGCDcKkRgMTUYqgwYpsEQjomuNXTxUHMP1k+29QKAMOXuQgRrYc3SGgUCDWEUwMJABCPicHMJGqAZfl2EIBlG4IhQQTNSwnVp4iB2gZk244VR1ALCA1FFgYyAStzL/h7Oq/rBiOuHyShiHQimQ5Nj4ppSITIQWgMoAcR4HA5clPGP6x/2Ik2wFMZFSvpAImYhUSilPkdABTS8j3BB0AMuBC/xNwCfj9PbQYJAAOrYCoA+mjSgi8WCvLeHHWPYYfHxCGo6d6GB8mD1JPjO9BgJGErhmoWGUQtZECc1wzEG7fPeMfmH595BnRFpPjABgAJ0wmRj64AMOPH2CKVMtBgJyCCGzJv/+fECLsDAwjr1nOQCUAAJHDhiOA8eJvAAAAAElFTkSuQmCC",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABaklEQVR4nGMUi7rLMJCAaUBtZxh1AMNoFDBQlAiNspT+g/DITIRGFPocBhhJLYhwWXyh/wnDP/ZfjDQNASM8vjYolGFg+sn2n2YOYCLDcKo6wKBQBs7++4eBQcsYQsP4IKybK0MbBzBBfQ+3yBwiDqJhjmBmQVVLLGAhxfcgS0A+xwZgDqF6CDAR8BEsNOD8XNISIxMDCQCX77E5Qj9N6T8xDmGi1HJcjqB5SdjK/JugI4jJFUykZD98luO0gEA0MFGimZhQoHlt2EqhI5ioYSEpUUKWA/6SWMic2vGHOg74x/6LEVTNkgNApeblyYSraCZSfVX9lxWvumMbfzP8+EB8qDES2SD5L+cqx8AhwMBg5sGCEfcwRx1a8YeBhfM/w71Nj+HmU8sBIAAqWhlEbaTAHNcMRODtnvEPTL8+8gxMk9IyYiSjbwguG5gY+RAiP36QbDFJ1TEaAFvy7/8nhAg7wwhsljNQCQAAwDh/A+4DU/wAAAAASUVORK5CYII=",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABbklEQVR4nGMUi7rLMJCAaUBtZxh1AMMQjgKjLKX/IDxgDqAWYCJHEzV8TrYDjKhoOckOoLblJDkAl+X6aRBxpp9s/2nmACY0w7WMEWxmFoQjaOYAg0IZOPvvH1QaBnRzZWjjACYk34Ms1TVHyMEcAQoFdLVUcwAyQLYcxgY5AuYQUCiQ6ggmBgoAsoPgYiQ6golYhcgJj5qOYCIlAeIC2BxB1RDQwuF7ajiCCa8kjmBsZf5NNUcwkaoBZjmIxuUQUtIBE6kOwOUgckOBiVIHYHME1Rzwj/0X44X+JwyXTxJv4Kkdf6jnAEoMvjz5CcOLtbKMVI+C6r+sRImBADGdHkZiFIFSs4yPBAOHAAODmQe05sECDq34w8DC+Z/h3qbHYLMJGszAwIDbNLS08Gj3o/9MP9kYPj6Qwqnu9ZEXILVEW060A6CAEWT4y9MP/jMx8qHK/PgBdygJ5pHsABhg/Pf/EwMKYGcYYf0CBioCADSNdv1HxqHZAAAAAElFTkSuQmCC",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABlklEQVR4nO2XMUvDQBTH373UBBfBxUFCB8eCIHFwc/M7iB9B6ODs3NlBcHB28CMI2dxUEKWrFgkddLK4mMQkJ5dwTWivzeVybZb+l/bePd7/d+8dSUu2Tt6hSWGj7rACgHojcE53aGMjcDSYKwPoMlcC0GleGUBkXhcIpRMDU+vJuYjsk7B40jgCMFrTOc9XA7KQDjgT5kyd/Xyfx1S6hKUJgqK7B7kxN0/jXbsyBMomcjNuXgTh+yoQCDVVhBjHujZoBzBaYrNZELJdQNCkWXDaADqFW8/UM/7mQsjeBZQFEJmXQSxlBD0BxFIBRBC8CzJjwLmbgUn3zmypE6t2AmGBEr0vlADiCKD/IG/8eJc9Fl8uhpBYIVEGSKyQsCJMv99Z0fN4TZjL49z89XpQal4KwCH6l0NY38z7OQnB1/e3EfgjgLebT7YkWn8PAABtH7XTL4fH08Nl5kye60mbM0lck7GI53oUAxPc0bZgG+Hr6aOSeVWAtHhihcyIItnIo76ffVrVzFUAchD6k68sxSqw+m8I8A9nK4156KqCTgAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABi0lEQVR4nGMUi7rLMJCAaUBtZxjqDjDKUvo/YA4wooLlZDuAWpaT5QB0yyl1DBNJin+yYbWMEkcwkavx7x9ydZLpAKafbP8NCmVwWg4KBVwhRBUHEANADiTVEUwMJAKY73XNGRi0jCF85BDRzSXNEUwMFAKQQ5AdRipgIlUDMwvCUpyhQ0IoMBFUADUIZCh6cMMALgdRxQHo+RyXZejixIYCEwMJQQ/C+AA5jmAiJe+DUj0yaGX+Dcb4HEGzXNCKZjG5gIkallMSCkzEKiRkKLkhwsQwwICJGEXklnKgXPOP/Rcj2Q74x/6LEWb55ZPEW3xqB0TThf4nlIfA5ckQQ76/xx8M1X9ZUfgXZ90j6HuiHAAyBOQITkEWuM/QLUPmH1rxh+HOkhcgJkHLwYpI6Bn9l3OVAzPsIjCLRJDFIPBo9yOiLQcBAoUrCmB8tPsRqNXDsPuDFBZpJoaXpx+QZDmpDgAb/o/9F8ii/0yMfAjRHz8gNDtplpPjAIRD/n9C8NjJNIVhqBREtAQAo9SOdYbdKbkAAAAASUVORK5CYII=",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABh0lEQVR4nO2Xr0/DQBTH372O1k0RVNUkybJlCP6XWZIJkgk0Go3AkAWJ4H+YwxEMyzQNAoNFraPtkQe0u61H7911ULNnej/f93Pfe+s2cTB8hiYDG1WHHQDUu4LBaUc2dgWDH/G6EOi6MU3KMP8KMJtEYhsQaL0h9gshr7U+5wKBthtUMdWBRmrA23AgB1NdMoWweRVT4u44LPoEoAOhMaoRVk5wFM+FuscAh0ffbfVKuC4gFyAXV09L4rr2n9ZAmvDms2DJcgGNC2Jf9kblj5fuxOpYb9QxpTYDYOzL/llY2J4/q+xeu5ZxaHQBWZhKxbvedW2A3+LC+yiN2UAid6Hu9Dpx20DuwqpT1QFB142boq4QyLV//mAnpvuesAbIgqV4unzlZdKAEQTlcAagMCWoco0Dj5xk8yueC+fpXtGeTSIWPHISUyJKeH+XlIR04rcnET3E9n8PiPbXa3V4s6+dn15n8Pb4wha3BlBComiveouFc720XNQJPJPvq17gmAV2/w0BPgGVwY3DAFB+egAAAABJRU5ErkJggg==",
+    ];
+    const lights = Array.from({ length: 9 }, (_, i) => {
+      let im = new Image();
+      im.alt = "";
+      im.src = frames[0];
+      flames.append(im);
+      let b = document.createElement("button");
+      b.textContent = i + 1;
+      b.onclick = () => pick(i + 1);
+      levels.append(b);
+      return im;
+    });
+    function pick(n, ready = false) {
+      let lv = n + 9;
+      realm.textContent = "หลอมกายา · กลาง " + n;
+      document.querySelector(".lvl").textContent = "Lv. " + lv;
+      mainLabel.textContent = "MAIN　Lv." + lv;
+      document
+        .querySelectorAll(".pct")
+        .forEach((e) => (e.textContent = ready ? "100%" : "62.34%"));
+      cap.classList.toggle("sel", ready);
+      mode("G");
+      lights.forEach((im, i) => {
+        im.classList.toggle("lit", i < n);
+        levels.children[i].classList.toggle("sel", i === n - 1);
+        im.src = frames[i < n ? (i * 3) % 8 : 0];
+      });
+      flames.dataset.tip = "หลอมกายา · ขั้นกลาง " + n + " / 9";
+      flames.setAttribute("aria-label", flames.dataset.tip);
+    }
+    function flameTick(t) {
+      lights.forEach((im, i) => {
+        if (im.classList.contains("lit")) im.src = frames[(t + i * 3) % 8];
+      });
+    }
+    let tick = 0;
+    pick(5);
+    const timer = setInterval(() => flameTick(++tick), 100);
+  </script>
+</html>

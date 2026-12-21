@@ -294,3 +294,86 @@ progress {
 #nav button {
   font-size: 21px;
 }
+#hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#body.cult {
+  display: grid;
+  grid-template-columns: 519px 1fr;
+  gap: 17px;
+  background: #041d1a;
+}
+#body.cult > div {
+  background: radial-gradient(ellipse at top, #103e35, #031c1a 80%);
+  padding: 20px 22px;
+  border: 1px solid #987942;
+  border-radius: 12px;
+}
+#body.cult h2 {
+  font-size: 25px;
+  margin: 10px 0;
+  color: #ffda8d;
+}
+#body.cult small {
+  font-size: 17px;
+}
+.flexT,
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.flexT {
+  margin: 8px 0;
+}
+.scenery,
+.dragon {
+  position: relative;
+  height: 217px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.dragon {
+  height: 175px;
+  width: 424px;
+  margin: 0 auto 9px;
+}
+.track {
+  height: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #02130f;
+  border: 1px solid #716744;
+  margin-bottom: 22px;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#a3ffdb, #22ad84);
+}
+.intro .track:first-of-type i,
+.practice .track i {
+  background: linear-gradient(#ffe29a, #dc9c3b);
+}
+.actions {
+  margin-top: 23px;
+  gap: 12px;
+}
+.actions button {
+  flex: 1;
+}
+.practice p {
+  color: #c8ded5;
+  margin: 9px 0 15px;
+}
+#body.cult {
+  grid-template-columns: 1fr 1fr;
+}
+.intro p {
+  color: #c8ded5;
+  margin: 9px 0 15px;
+}

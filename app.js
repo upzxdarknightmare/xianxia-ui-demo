@@ -58,7 +58,7 @@ const pages = {
   Map: ["แผนที่", "ภูมิภาค", "นครเมฆาคราม"],
   Settings: ["ตั้งค่า", "ภาพ", "การควบคุม", "ภาษา"],
 };
-let page = "D",
+let page = "Field",
   tab = 0,
   prev = {},
   hint = false,
@@ -177,6 +177,7 @@ function field() {
 $("close").onclick = field;
 $("open").onclick = () => go("D", 0);
 function render() {
+  document.querySelectorAll("#art > .cut").forEach((n) => n.remove());
   let playing = page === "Field";
   $("art").hidden = playing;
   $("open").hidden = !playing;
@@ -194,7 +195,30 @@ function render() {
   $("tips").textContent = playing
     ? "I หรือ U เปิดหน้ารวม　·　ต้นแบบทดลองเมนู"
     : "I / U ตัวละคร　 N บำเพ็ญ　 M ตันเถียน　 K วิชา　 G กิลด์　 F เพื่อน　 J แผนที่　 H จุดกด　 Esc กลับ";
-  if (playing) return;
+  $("hud").hidden = !playing;
+  $("help").hidden = playing;
+  $("open").hidden = true;
+  $("tips").textContent = playing
+    ? "กดรูปสมาธิหน้าชื่อหลินเยว่ แล้วคลิกภาพวิชา"
+    : $("tips").textContent;
+  if (page === "N") {
+    $("hud").hidden = false;
+    $("hud").style.pointerEvents = "none";
+    $("art").style.background = "rgba(0,15,12,.24)";
+    $("art").insertAdjacentHTML(
+      "afterbegin",
+      cut("D", 80, 119, 1442, 662, 80, 119, 1442, 662),
+    );
+    $("help").hidden = true;
+  } else {
+    $("hud").style.pointerEvents = "";
+    $("art").style.background = "";
+  }
+  if (playing) {
+    $("hud").focus();
+    return;
+  }
+  window.focus();
   nav.replaceChildren();
   tabs.replaceChildren();
   main.replaceChildren();
@@ -376,10 +400,7 @@ function draw() {
       area("Fashion", 1109, 285, 470, 429, 633, 17, 548, 498);
       break;
     case "N0":
-      area("Train", 95, 155, 445, 538, 0, 0, 440, 530);
-      area("Break", 94, 153, 584, 553, 524, 0, 564, 530);
-      spot(74, 456, 300, 70, "เลือกตำรา", () => go("N", 1));
-      spot(640, 450, 300, 70, "ดูการทะลวง", () => go("N", 5));
+      cultivation();
       break;
     case "N1":
       area("N", 399, 194, 867, 544, 180, 0, 850, 530);
@@ -636,7 +657,7 @@ onkeydown = (e) => {
   let t = {
     u: ["D", 0],
     i: ["D", 0],
-    n: ["N", 1],
+    n: ["N", 0],
     m: ["N", 3],
     k: ["K", 0],
     j: ["Map", 0],
@@ -662,3 +683,27 @@ $("help").onclick = () =>
       ],
     ],
   );
+function cultivation() {
+  main.className = "cult";
+  main.innerHTML = `<div class="intro"><div class="flexT"><h2>กระบี่วายุ</h2><b>ใช้งานอยู่</b></div>
+<div class="dragon">${cut("N2", 657, 267, 304, 125, 0, 0, 424, 175)}</div>
+<div class="flexT">ระดับ 12　→　13 <b>50%</b></div><div class="track"><i style="width:50%"></i></div>
+<p>เคล็ดบำเพ็ญที่เน้นความคล่องตัวและความเร็วโจมตี</p>
+<div class="flexT">ขอบเขตปัจจุบัน <span>หลอมกายา · ขั้นกลาง 5</span></div>
+<div class="actions"><button onclick="go('N',3)">ดูตันเถียน</button><button onclick="go('N',5)">เงื่อนไขทะลวง</button></div></div>
+<div class="practice"><div class="flexT"><h2>กายามังกร</h2><b>กำลังฝึก</b></div>
+<div class="dragon">${cut("N2", 998, 267, 304, 125, 0, 0, 424, 175)}</div>
+<div class="flexT">ระดับ 10　→　11 <b>74%</b></div><div class="track"><i style="width:74%"></i></div>
+<p>เคล็ดบำเพ็ญที่เน้นพลังชีวิตและการป้องกัน</p>
+<div class="flexT">ความคืบหน้าที่เหลือ <span>26%</span></div>
+<div class="actions"><button class="on" onclick="go('N',1)">เลือกตำรา</button><button onclick="go('N',2)">เทียบตำรา</button></div></div>`;
+}
+window.addEventListener("message", (e) => {
+  if (e.source !== $("hud").contentWindow || page !== "Field") return;
+  if (e.data === "cultivation") go("N", 0);
+  else if (e.data === "break") go("N", 5);
+  else if (/^key-[numkjifg]$/.test(e.data))
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: e.data.slice(4) }),
+    );
+});
