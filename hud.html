@@ -952,7 +952,7 @@
         if (!info.hidden) info.hidden = true;
         else openPanel(false);
       }
-      if ("numkjifg".includes(e.key.toLowerCase()))
+      if ("qbnumkjifg".includes(e.key.toLowerCase()))
         parent.postMessage("key-" + e.key.toLowerCase(), "*");
     });
     up.onclick = () => parent.postMessage("break", "*");
@@ -1004,4 +1004,4 @@
     pick(5);
     const timer = setInterval(() => flameTick(++tick), 100);
   </script>
-</html>
+<script src="hud-journey.js?v=5"></script></html>

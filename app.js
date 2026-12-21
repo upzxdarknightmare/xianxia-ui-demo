@@ -40,16 +40,8 @@ function resize() {
 onresize = resize;
 resize();
 const pages = {
-  D: ["ตัวละคร", "อุปกรณ์", "ค่าสถานะ", "แฟชั่น"],
-  N: [
-    "บำเพ็ญ",
-    "สรุปการฝึก",
-    "เคล็ดวิชา",
-    "เทียบตำรา",
-    "ตันเถียน",
-    "เส้นทาง",
-    "ทะลวงขั้น",
-  ],
+  D: ["ตัวละคร", "อุปกรณ์", "ค่าสถานะ"],
+  N: ["บำเพ็ญ", "เคล็ดวิชา", "ตันเถียน"],
   K: ["วิชายุทธ์", "ผังวิชา", "จัดช่องลัด"],
   Sect: ["สำนัก", "สำนักกระบี่", "ระดับศิษย์", "ภารกิจ", "ร้านค้าสำนัก"],
   Guild: ["กิลด์", "ภาพรวม", "สมาชิก", "กิจกรรม", "คลัง", "บริจาค"],
@@ -159,6 +151,7 @@ modal.onclick = (e) => {
   if (e.target === modal) dismiss();
 };
 function go(k, t = prev[k] ?? 0, save = true) {
+  $("toast").textContent = "";
   dismiss();
   if (historyStack.length > 100) historyStack.shift();
   if (save && page !== "Field" && (page !== k || tab !== t))
@@ -174,9 +167,18 @@ function field() {
   historyStack = [];
   render();
 }
+$("windowSize").onclick=()=>{largeMenus=!largeMenus;render()};
 $("close").onclick = field;
 $("open").onclick = () => go("D", 0);
+let largeMenus=true, fashion=false;
 function render() {
+  const full=page!=="Field" && largeMenus;
+  document.body.classList.toggle("wideMenu",full);
+  $("windowSize").hidden=page==="Field";
+  $("art").dataset.title=pages[page]?.[0] ?? "คัมภีร์";
+  $("art").dataset.page=page;
+  if(parent!==window)parent.postMessage({demoPage:page,tab:page==="Field"?0:tab},"*");
+  $("windowSize").textContent=full?"เทียบกรอบเดิม":"ขยายหน้าต่าง";
   document.querySelectorAll("#art > .cut").forEach((n) => n.remove());
   let playing = page === "Field";
   $("art").hidden = playing;
@@ -201,7 +203,7 @@ function render() {
   $("tips").textContent = playing
     ? "กดรูปสมาธิหน้าชื่อหลินเยว่ แล้วคลิกภาพวิชา"
     : $("tips").textContent;
-  if (page === "N") {
+  if (page === "N" && !full) {
     $("hud").hidden = false;
     $("hud").style.pointerEvents = "none";
     $("art").style.background = "rgba(0,15,12,.24)";
@@ -214,6 +216,12 @@ function render() {
     $("hud").style.pointerEvents = "";
     $("art").style.background = "";
   }
+  if(full){
+    $("help").hidden=true;
+    $("tips").textContent="N  เคล็ดวิชา　　 M  ตันเถียน　　 B  สารานุกรม　　 Esc  ย้อนกลับ";
+  }
+  if ($("journal")) $("journal").hidden = page === "Book";
+  if (page !== "N" || tab !== 0) main.dataset.manual = "";
   if (playing) {
     $("hud").focus();
     return;
@@ -223,6 +231,7 @@ function render() {
   tabs.replaceChildren();
   main.replaceChildren();
   main.className = "";
+
   Object.keys(pages).forEach((k, i) => {
     let s =
       i === 8
@@ -242,10 +251,47 @@ function render() {
     b.title = pages[k][0];
     b.setAttribute("aria-label", b.title);
   });
+  for(const [title,index] of [["ภารกิจ",1],["สารานุกรม",0]]){
+    const current=page==="Book" && (tab===index || (index===0 && tab===6));
+    btn(title,()=>go("Book",index),"bookLink"+(current?" on":""),nav);
+  }
+  if(page==="Book")return journey();
   pages[page]
     .slice(1)
     .forEach((s, i) => btn(s, () => go(page, i), i === tab ? "on" : "", tabs));
+  if (page === "K") btn("ฝึก Job", () => go("Book", 4), "", tabs);
+  if (page === "D") btn("คลังและร้านค้า", () => go("Book", 3), "", tabs);
+  if (page === "N") return tab ? meridians() : manuals();
   draw();
+  if(page==="K" && tab===1) enableSlotDrag();
+  if(full && !main.classList.contains("custom")) fitArtwork();
+}
+
+// Keep image slices and their hit targets in one coordinate system.
+function fitArtwork(){
+  const sheet=document.createElement("div");
+  sheet.className="artSheet";
+  sheet.append(...main.childNodes);
+  const heading=document.createElement("div");
+  heading.className="sheetTitle";
+  heading.textContent=pages[page][tab+1];
+  const links=document.createElement("div");
+  links.className="sheetLinks";
+  const related={
+   D:[["ร้านค้าและคลัง","Book",3],["โรงหลอม","Book",5],["ตลาดกลาง","Book",7]],
+   K:[["ฝึก Job","Book",4],["จัดช่องลัด","K",1],["เคล็ดวิชา","N",0]],
+   Sect:[["ภารกิจ","Sect",2],["ร้านค้าสำนัก","Sect",3],["ฝึก Job","Book",4]],
+   Guild:[["สมาชิก","Guild",1],["กิจกรรม","Guild",2],["เพื่อน","Friends",0]],
+   Friends:[["ปาร์ตี้","Friends",1],["คำขอ","Friends",2],["กิลด์","Guild",0]],
+   Map:[["ภารกิจ","Book",1],["สารานุกรม","Book",0]],
+   Events:[["ตารางบอส","Events",2],["แผนที่","Map",0],["ภารกิจ","Book",1]]
+  };
+  for(const [label,key,index] of related[page]||[]){
+    if(key!==page || index!==tab)btn(label,()=>go(key,index),"",links);
+  }
+  btn("จุดที่กดได้　H",()=>{hint=!hint;render()},hint?"on":"",links);
+  main.className="artPage";
+  main.append(heading,sheet,links);
 }
 function area(
   k,
@@ -356,9 +402,20 @@ function draw() {
   if (["D0", "Guild0", "Sect0", "Events0", "Friends0"].includes(id)) {
     area(page);
     if (id === "D0") {
+      if(fashion){
+        main.insertAdjacentHTML("beforeend",'<div class="outfitPanel"></div>');
+        area("Fashion",117,293,448,338,330,112,387,292);
+        btn("เปิดตู้เสื้อผ้า",()=>{
+          dialog("ตู้เสื้อผ้า",'<div class="wardrobeArt">'+cut("Fashion",1128,330,440,316,0,0,376,270)+'</div><p>ตัวอย่างชุดและเครื่องประดับ</p>');
+        },"wardrobeButton");
+      }
+      const switcher=document.createElement("div");
+      switcher.className="outfitTabs";
+      main.append(switcher);
+      ["สวมใส่","แฟชั่น"].forEach((title,i)=>btn(title,()=>{fashion=!!i;render()},fashion===!!i?"on":"",switcher));
       spot(746, 110, 60, 60, "ดูกระบี่", () => inspect(false));
       spot(1148, 110, 59, 60, "ดูแก่น", () => inspect(true));
-      spot(337, 98, 60, 60, "อาวุธที่สวม", () => inspect(false));
+      if(!fashion) spot(337, 98, 60, 60, "อาวุธที่สวม", () => inspect(false));
       spot(26, 446, 274, 31, "ความเร็วโจมตี", () =>
         say("ASPD 178 · 2.27 ครั้งต่อวินาที"),
       );
@@ -392,54 +449,7 @@ function draw() {
             ["น้ำหนัก", "700 / 2,618"],
             ["ความเร็วโจมตี", "178"],
           ]) +
-          '<p class="muted">ค่าสถานะหลักเพิ่มอัตโนมัติตามระดับ</p><button onclick="go(\'N\',3)">ดูตันเถียน</button></div>',
-      );
-      break;
-    case "D2":
-      area("Fashion", 96, 253, 480, 400, 14, 20, 569, 480);
-      area("Fashion", 1109, 285, 470, 429, 633, 17, 548, 498);
-      break;
-    case "N0":
-      cultivation();
-      break;
-    case "N1":
-      area("N", 399, 194, 867, 544, 180, 0, 850, 530);
-      spot(252, 206, 347, 112, "เปรียบเทียบกายามังกร", () => go("N", 2));
-      break;
-    case "N2":
-      area("N2", 335, 156, 1000, 588, 144, 0, 918, 530);
-      break;
-    case "N3":
-      area("M", 329, 170, 1007, 558, 115, 0, 966, 530);
-      spot(356, 112, 340, 314, "เลือกเส้นทาง", () => go("N", 4));
-      spot(950, 465, 76, 64, "ซูม", () => go("N", 4));
-      break;
-    case "N4":
-      area("M2", 80, 221, 980, 478, 0, 25, 884, 450);
-      area("M2", 1083, 277, 284, 380, 900, 34, 308, 412);
-      spot(13, 325, 160, 140, "กลับผังรวม", () => go("N", 3));
-      spot(932, 353, 250, 67, "ตรวจแต้ม", () =>
-        dialog(
-          "ตรวจเส้นทาง",
-          lines([
-            ["เคล็ด", "กระบี่วายุ"],
-            ["ใช้แต้ม", "3 / 7"],
-            ["คงเหลือ", "4"],
-          ]),
-        ),
-      );
-      break;
-    case "N5":
-      area("Break", 94, 209, 584, 495, 0, 0, 622, 528);
-      main.insertAdjacentHTML(
-        "beforeend",
-        '<div style="position:absolute;left:688px;top:64px;width:454px"><h2>ตัวอย่างก่อนเลื่อนขั้น</h2>' +
-          lines([
-            ["ขั้นปัจจุบัน", "หลอมกายา ขั้นต้น 9"],
-            ["ขั้นถัดไป", "หลอมกายา ขั้นกลาง 1"],
-            ["โอสถ", "1 / 1"],
-          ]) +
-          '<p class="muted">ภาพจำลองเงื่อนไขสำหรับตรวจการจัดวาง</p></div>',
+          '<p class="muted">ค่าสถานะหลักเพิ่มอัตโนมัติตามระดับ</p><button onclick="go(\'N\',1)">ดูตันเถียน</button></div>',
       );
       break;
     case "K0":
@@ -473,7 +483,7 @@ function draw() {
             () => {
               let old = slots.indexOf(bind);
               slots[old] = v;
-              slots[i] = bind;
+              slots[i] = bind; saveJourney();
               render();
             },
             "",
@@ -648,17 +658,19 @@ onkeydown = (e) => {
     else field();
     return;
   }
-  if (e.target.tagName === "INPUT" || modal.children.length) return;
+  if (["INPUT","SELECT"].includes(e.target.tagName) || modal.children.length) return;
   if (k === "h") {
     hint = !hint;
     render();
     return;
   }
   let t = {
+    b: ["Book", 0],
+    q: ["Book", 1],
     u: ["D", 0],
     i: ["D", 0],
     n: ["N", 0],
-    m: ["N", 3],
+    m: ["N", 1],
     k: ["K", 0],
     j: ["Map", 0],
     f: ["Friends", 0],
@@ -671,7 +683,7 @@ render();
 $("help").onclick = () =>
   dialog(
     "ทดลองเมนูหลินเยว่",
-    '<p>เลือกหมวดทางซ้าย แล้วสลับแท็บด้านบน</p><p>ลองคลิกขวาที่กระบี่ +4 หรือแก่นสีเขียวในกระเป๋า หรือลองเปิดกิจกรรมแล้วเลือกดูแผนที่</p><p>กด H เพื่อดูจุดที่ทดลองได้ และ Esc เพื่อย้อนกลับ</p><p class="muted">ต้นแบบ UI สำหรับพีซี บางปุ่มเป็นภาพตัวอย่าง ไม่มีการบันทึกหรือส่งข้อมูลเข้าเกม</p>',
+    '<p>เลือกหมวดทางซ้าย แล้วสลับแท็บด้านบน</p><p>ลองคลิกขวาที่กระบี่ +4 หรือแก่นสีเขียวในกระเป๋า หรือลองเปิดกิจกรรมแล้วเลือกดูแผนที่</p><p>กด H เพื่อดูจุดที่ทดลองได้ และ Esc เพื่อย้อนกลับ</p><p class="muted">ต้นแบบ UI สำหรับพีซี B เปิดคัมภีร์ ข้อมูลทดลองและช่องลัดเก็บในเบราว์เซอร์ บางปุ่มเป็นภาพตัวอย่าง</p>',
     [
       [
         "แสดงจุดกด",
@@ -683,26 +695,11 @@ $("help").onclick = () =>
       ],
     ],
   );
-function cultivation() {
-  main.className = "cult";
-  main.innerHTML = `<div class="intro"><div class="flexT"><h2>กระบี่วายุ</h2><b>ใช้งานอยู่</b></div>
-<div class="dragon">${cut("N2", 657, 267, 304, 125, 0, 0, 424, 175)}</div>
-<div class="flexT">ระดับ 12　→　13 <b>50%</b></div><div class="track"><i style="width:50%"></i></div>
-<p>เคล็ดบำเพ็ญที่เน้นความคล่องตัวและความเร็วโจมตี</p>
-<div class="flexT">ขอบเขตปัจจุบัน <span>หลอมกายา · ขั้นกลาง 5</span></div>
-<div class="actions"><button onclick="go('N',3)">ดูตันเถียน</button><button onclick="go('N',5)">เงื่อนไขทะลวง</button></div></div>
-<div class="practice"><div class="flexT"><h2>กายามังกร</h2><b>กำลังฝึก</b></div>
-<div class="dragon">${cut("N2", 998, 267, 304, 125, 0, 0, 424, 175)}</div>
-<div class="flexT">ระดับ 10　→　11 <b>74%</b></div><div class="track"><i style="width:74%"></i></div>
-<p>เคล็ดบำเพ็ญที่เน้นพลังชีวิตและการป้องกัน</p>
-<div class="flexT">ความคืบหน้าที่เหลือ <span>26%</span></div>
-<div class="actions"><button class="on" onclick="go('N',1)">เลือกตำรา</button><button onclick="go('N',2)">เทียบตำรา</button></div></div>`;
-}
 window.addEventListener("message", (e) => {
   if (e.source !== $("hud").contentWindow || page !== "Field") return;
   if (e.data === "cultivation") go("N", 0);
-  else if (e.data === "break") go("N", 5);
-  else if (/^key-[numkjifg]$/.test(e.data))
+  else if (e.data === "break") breakPreview();
+  else if (/^key-[qbnumkjifg]$/.test(e.data))
     window.dispatchEvent(
       new KeyboardEvent("keydown", { key: e.data.slice(4) }),
     );

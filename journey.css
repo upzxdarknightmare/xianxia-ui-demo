@@ -1,0 +1,184 @@
+#journal{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:17px;color:#ffdf98;z-index:4}
+.jstatus{flex:1;color:#f5d795;text-align:center}
+#body.journey{display:grid;grid-template-columns: 1.62fr 1fr;border:2px solid #957748;background:radial-gradient(ellipse at top left,#12443b,#061d1d 78%);font-size:19px}
+.journey section,.journey aside{padding:19px 26px;overflow:auto;min-height:0;scrollbar-color:#998557 #092720}
+.journey aside{background:#03161788;border-left:1px solid #9b8049}
+.journey h2{font-size:25px;color:#ffdb92;margin:0 0 14px;letter-spacing:.3px}
+.journey p{color:#c6ddc9;margin:13px 0}
+.journey small{font-size:16px;color:#94d1b7}
+.journey button{margin:3px;padding:6px 13px;font-size:18px}
+.journey button:disabled{filter:grayscale(.75);opacity:.55;cursor:default}
+.journey blockquote{margin:24px 0;padding:24px;line-height:1.9;border-left:3px solid #d5b46d;background:#031c1baa}
+.jline{display:flex;align-items:center;justify-content:space-between;min-height:40px;border-bottom:1px solid #b8c99828;padding:3px 0}
+.jline strong{color:#f7d28c;font-weight:400}
+.jbar{height:8px;background:#041213;border:1px solid #927349;margin:4px 0 10px}
+.jbar i{display:block;height:100%;background:linear-gradient(90deg,#159074,#aff8c9)}
+.jtools{display:flex;gap:14px;margin-bottom:12px}
+.jtools input{flex:1}
+.jtools select{font:inherit;background:#092724;color:#ffe3aa;border:1px solid #a28452;padding:5px;width:200px}
+.jgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:368px;overflow:auto}
+.jgrid.empty:after{content:"ไม่พบรายการ"}
+.jgrid button{min-height:81px;text-align:left}
+.jvista{height:230px;margin:14px 0;background:linear-gradient(0deg,#001813dd,transparent),url(assets/Field.png) center/155%;display:flex;align-items:end;padding:20px;border:1px solid #967844}
+.v1{background-image:linear-gradient(0deg,#001813dd,transparent),url(assets/Map.png)}
+.v2{background-image:linear-gradient(0deg,#001813dd,transparent),url(assets/City.png)}
+.jmanual{display:grid;grid-template-columns:265px 1fr;gap:18px;margin:12px 0 18px}
+.jpic{background:url(assets/N2.png) no-repeat;border:1px solid #997442;height:125px;align-self:center;border-radius:6px}
+.jtree{display:grid;grid-template-columns:repeat(8,1fr);gap:32px 0;margin-bottom:16px}
+.jtree button{grid-column:span 2;position:relative;height:90px;padding:2px;font-size:16px}
+.jtree img{height:46px;width:46px;object-fit:contain}
+.jtree button:first-child{grid-column:4/6}
+.jtree button:nth-child(2){grid-column:2/4}
+.jtree button:nth-child(3){grid-column:6/8}
+.jtree button:nth-child(4){grid-column:1/3}
+.jtree button:nth-child(-n+3):after{content:"";position:absolute;height:19px;top:calc(100% + 18px);border:solid #ddb96c;border-width:2px 2px 0;left:-3%;width:106%;pointer-events:none}
+.jtree button:first-child:after{left:-55%;width:210%}
+.jtree button:nth-child(-n+3):before{content:"";position:absolute;left:50%;height:19px;top:100%;border-left:2px solid #ddb96c}
+
+.jpic span{display:inline-block;background:#061f1f;color:#ffe3ac;padding:6px 12px;min-width:82px}.journey .jgrid{max-height:338px}.journey .jgrid button{min-height:73px}
+#body.library{grid-template-columns:259px 1fr 364px;grid-template-rows:440px 86px}
+.library section{background:#031918ab;border-right:1px solid #93743b;padding:22px 12px;position:relative}
+.library section h2{padding-left:14px}
+.library section button{display:flex;align-items:center;width:96%;gap:14px;text-align:left;padding:12px;margin:8px 4px;font-size:21px}
+.library section small{display:block;font-size:15px}
+.bookIcon{width:48px;height:52px;background:url(assets/N2.png) -366px -286px/1672px 941px;border:1px solid #8c7541;border-radius:5px}
+.bookIcon.b1{background-position:-366px -346px}
+.bookHint{position:absolute;bottom:24px;left:27px;color:#a6c5b6;font-size:17px}
+.library article{text-align:center;padding:20px 36px}
+.library article h2{font-size:29px;margin-bottom:6px}
+.scrollArt{height:186px;border:1px solid #7e7049;border-radius:8px;background:url(assets/N2.png) -979px -404px/2500px 1407px;position:relative}
+.scrollArt.art1{background-position:-1495px -404px}
+.scrollArt:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 35%,#061e1e99),linear-gradient(125deg,#08221f 10%,transparent 32%)}
+.library .jline{min-height:49px}
+.library .jbar{height:12px}
+.library .bookActions button{width:44%;margin:12px 6px}
+.library footer{grid-column:1/-1;display:flex;align-items:center;padding:0 32px;border-top:1px solid #997943;background:#041917b0}
+.library footer button{margin-left:auto}
+.library strong,.jstatus{color:#ffdb91}
+#bookCompare{position:absolute;left:248px;top:74px;padding:23px;width:345px;z-index:3;pointer-events:none;background:#041918f7;border:2px solid #bea368;border-radius:8px;box-shadow:0 10px 28px #000a}
+#bookCompare .plus{color:#7aef9b}
+#bookCompare .minus{color:#ff9574}
+#body.meridians{grid-template-columns:782px 1fr}
+.portFrame{position:relative;overflow:hidden}
+#meridianPort{width:100%;height:100%;overflow:hidden;touch-action:none;cursor:grab}
+#meridianBoard{transform-origin:0 0;width:780px;height:636px;background:url(assets/M.png) -402px -218px/2000px 1126px;position:relative}
+#meridianBoard .orbPoint{position:absolute;transform:translate(-50%,-50%);width:27px;height:27px;padding:0;margin:0;border-radius:50%;border:2px solid #d3a85c;background:#092824;box-shadow:0 0 9px 4px #001712}
+#meridianBoard .lit{background:#7cffe6;box-shadow:0 0 12px #17ffc1,inset 0 0 5px #03452a}
+#meridianBoard .chosen,#meridianBoard .orbPoint:hover{outline:3px solid #ffda86;outline-offset:3px}
+.zoomControls{position:absolute;bottom:8px;right:12px;background:#04221e;border-radius:6px}
+.meridians aside{padding:32px 22px}
+.meridians aside p{margin:24px 0}
+
+.scrollArt{background-size:2880px 1621px;background-position:-1110px -487px}
+.scrollArt.art1{background-position:-1717px -487px}
+.scrollArt:after{background:radial-gradient(ellipse,transparent 35%,#061e1e99),linear-gradient(135deg,#08221f 12%,transparent 28%)}
+#meridianBoard:before{content:"";position:absolute;inset:0;pointer-events:none;background:url(assets/M.png) -402px -218px/2000px 1126px;transform:scaleX(-1);clip-path:polygon(45% 50%,20% 62%,26% 75%,46% 57%)}
+#meridianBoard .orbPoint{z-index:1}
+#zoomSpace{overflow:hidden;background:#061e1c}
+#body.library{grid-template-columns:254px 1fr 463px}
+.library article{padding:14px 22px}
+.library article h2{margin:0;font-size:27px}
+.library .scrollArt{height:167px;margin:10px auto 0;background-size:2390px 1345px;background-position:-923px -403px}
+.library .art1{background-position:-1424px -403px}
+.library .bookActions button{margin:8px 4px}
+.library .jline{min-height:40px}
+.library aside{padding:19px 22px}
+.library aside h2{font-size:23px;margin:0 0 9px}
+.library table{width:100%;font-size:18px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.library th,.library td{padding:5px 4px;border-bottom:1px solid #8b9f8540;font-weight:400}
+.library th:first-child{text-align:left}
+.library thead,.library td:nth-child(3){color:#b5c1bc;font-size:16px}
+.library td:nth-child(4){color:#79e5b4}
+.library td:last-child,.library h3{color:#ffd483}
+.library h3{font-size:21px;margin:13px 0 4px}
+.library aside p{font-size:18px;line-height:1.45;margin:4px 0}
+.library .affinity{font-size:17px;margin-top:12px;padding-top:9px;border-top:1px solid #ab915866}
+#bookCompare{top:20px;left:243px;width:390px;padding:18px 22px}
+#bookCompare h2{font-size:23px;margin:3px 0 5px}
+#bookCompare p{margin:9px 0 3px;color:#ffdb91}
+.library section button{padding:10px 6px;gap:9px}
+.library section button small{font-size:14px}
+
+.library .scrollArt:after{background:linear-gradient(180deg,#061e1e 0%,transparent 17%,transparent 87%,#061e1e 98%),linear-gradient(138deg,#061e1e 17%,transparent 28%)}
+/* Match the centered 16:9 canvas in Godot MainLayout.fit_view. */
+#windowSize{position:absolute;left:1298px;top:163px;font-size:17px;z-index:2}
+body.wideMenu{background:linear-gradient(#00171266,#00171266),url(assets/CloudValley.png) center/cover}
+.wideMenu #app{background:transparent}
+.wideMenu #scene,.wideMenu #journal{display:none}
+.wideMenu #art{inset:47px 50px;border:3px double #d2ac65;border-radius:23px;background:linear-gradient(130deg,#0d3d33,#051e1c 39%,#0b302b);box-shadow:0 14px 42px #0009,inset 0 0 0 6px #031a18,inset 0 0 0 7px #896b36}
+.wideMenu #art:before{content:attr(data-title);position:absolute;left:23px;top:21px;width:180px;text-align:center;color:#ffdf96;font-size:29px}
+.wideMenu #tabs{top:14px;left:224px;width:1110px;background:linear-gradient(90deg,#032621,transparent)}
+.wideMenu #tabs button{height:49px;min-width:155px}
+.wideMenu #windowSize{left:auto;right:90px;top:25px}
+.wideMenu #close{left:auto;right:27px;top:25px;border:1px solid #ad854c;background:#001e18;color:#ffde93;font-size:26px}
+.wideMenu #close:after{content:"×"}
+.wideMenu #nav{top:90px;left:24px;gap:6px;background:transparent}
+.wideMenu #nav button{border-radius:5px}
+.wideMenu #body{left:225px;top:90px;width:1318px;height:725px}
+.wideMenu #body.library{grid-template-columns:258px 1fr 473px;grid-template-rows:626px 95px}
+.wideMenu .library section{padding-top:34px}
+.wideMenu .library section button{margin:17px 3px;padding-block:16px}
+.wideMenu .library article{padding:36px 32px}
+.wideMenu .library article h2{font-size:35px}
+.wideMenu .library .scrollArt{height:256px;margin:25px auto 18px;background-size:2640px 1486px;background-position:-1025px -405px}
+.wideMenu .library .art1{background-position:-1577px -405px}
+.wideMenu .library .scrollArt:after{background:linear-gradient(#061e1e 4%,transparent 22%,transparent 73%,#061e1e 85%),linear-gradient(to left,#061e1e 3%,transparent 9%),linear-gradient(140deg,#061e1e 23%,transparent 34%)}
+.wideMenu .library small{font-size:18px}
+.wideMenu .library section small{font-size:14px}
+.wideMenu .library .bookActions button{margin-top:26px;padding:10px}
+.wideMenu .library aside{padding:36px 27px}
+.wideMenu .library aside h2{font-size:26px;margin-bottom:20px}
+.wideMenu .library td,.wideMenu .library th{padding:11px 3px}
+.wideMenu .library h3{margin-top:33px;font-size:24px}
+.wideMenu .library aside p{font-size:20px;line-height:1.6;margin:12px 0}
+.wideMenu .library .affinity{margin-top:25px;padding-top:15px}
+.wideMenu #bookCompare{top:72px;left:254px}
+.wideMenu #body.meridians{grid-template-columns:880px 1fr}
+.wideMenu .meridians aside{padding:48px 32px}
+.wideMenu .meridians aside p{margin:36px 0}
+.wideMenu #tips{bottom:4px}
+.wideMenu #toast{bottom:128px}
+.wideMenu #art:before{white-space:nowrap;font-size:26px}
+.wideMenu #nav .bookLink{border:1px solid #947640;color:#ffe2a2;background:#143e32}
+.wideMenu #tabs{width:1090px;gap:12px}
+.wideMenu #tabs button{min-width:146px}
+.wideMenu #body.artPage{border:1px solid #ad8c54;background:linear-gradient(120deg,#0e3933,#061e1a)}
+.artSheet{position:absolute;left:0;top:60px;width:1214px;height:530px;transform:scale(1.084);transform-origin:top left;overflow:hidden}
+.sheetTitle{padding:10px 25px;color:#ffdb90;font-size:25px}
+.sheetLinks{position:absolute;bottom:0;left:0;right:0;height:88px;display:flex;align-items:center;padding:0 25px;gap:16px;border-top:1px solid #977942;background:#041917b0}
+.sheetLinks button{min-width:170px;height:46px}
+.sheetLinks button:last-child{margin-left:auto}
+.wideMenu #body.custom{padding:32px}
+.wideMenu .cols{gap:32px}
+.wideMenu .box{overflow:auto;padding:32px;min-height:0}
+.wideMenu .box .line{padding:16px 6px}
+.wideMenu .box .row{margin-block:12px}
+.wideMenu #art[data-page=Book] .journey section,.wideMenu #art[data-page=Book] .journey aside{padding:32px}
+.wideMenu .jgrid{max-height:525px;gap:10px}
+.wideMenu .jgrid button{min-height:90px}
+.wideMenu .jtree{gap:62px 0;margin:32px 0}
+.wideMenu .jtree button{height:114px}
+.wideMenu .jtree button:nth-child(-n+3):after{top:calc(100% + 34px);height:34px}
+.wideMenu .jtree button:nth-child(-n+3):before{height:35px}
+.wideMenu .jtree img{width:60px;height:60px}
+.wideMenu .jvista{height:350px}
+.wideMenu #art[data-page=Book] .jline{min-height:52px}
+.wideMenu #art[data-page=Book] .jline button{padding:9px 15px}
+.wideMenu #art[data-page=Book] .journey h2{margin-bottom:22px}
+.wideMenu #art[data-page=Book] .journey p{margin:20px 0}
+.wideMenu #art[data-page=Book] .journey blockquote{padding:38px}
+.wideMenu #art[data-page=Book] .jtools{margin-bottom:20px}
+
+.wideMenu .jgrid{gap:7px}.wideMenu .jgrid button{min-height:74px}body:not(.wideMenu) #windowSize{top:9px;left:auto;right:24px}
+.outfitTabs{position:absolute;left:333px;top:53px;width:382px;display:flex;background:#042019;gap:6px;padding:2px;z-index:4}
+.outfitTabs button{flex:1;height:37px;padding:0;font-size:18px}
+.outfitPanel{position:absolute;left:328px;top:95px;width:391px;height:424px;background:#061d18}
+.wardrobeButton{position:absolute;left:388px;top:435px;width:270px}
+.wardrobeArt{position:relative;height:270px}
+.wideMenu #nav{gap:5px}
+#nav button.bookLink{background:#0a362f;border:1px solid #856f47;color:#ffe1a1}
+#nav button.bookLink.on,#nav button.bookLink:hover{background:#11654f}
+body:not(.wideMenu) #nav{transform:scaleY(.82);transform-origin:top}
+#art[data-page=Book] .jstatus{font-size:16px}
+#art[data-page=Book] #tabs{gap:8px;padding-left:6px}
+#art[data-page=Book] #tabs button{min-width:112px;font-size:19px}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หลินเยว่ · ทดลองขนาดหน้าจอ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061311;color:#f3e5c6;font:15px Tahoma,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap;background:#102b26;border-bottom:1px solid #876e43}
+strong{color:#e8c989;margin-right:auto}
+select,button,a{background:#09211e;color:inherit;font:inherit;border:1px solid #836e49;border-radius:5px;padding:6px 12px;text-decoration:none;cursor:pointer}
+button:hover,a:hover,select:hover{border-color:#f1d59c}
+output{color:#9ccebd;min-width:108px}
+main{overflow:auto;flex:1;min-height:0;display:flex;padding:0}
+#screen{flex:none;position:relative;margin:auto;overflow:hidden}
+iframe{border:none;display:block;transform-origin:top left}
+main:fullscreen{background:#061311}
+</style>
+<header>
+<strong>หลินเยว่　/　ตัวอย่างหน้าจอเกม</strong>
+<select id="pageSelect" aria-label="เลือกหน้า"><option>กำลังเปิดเดโม</option></select>
+<select id="size" aria-label="ความละเอียด">
+<option value="1920">1920 × 1080</option>
+<option value="1280">1280 × 720</option>
+<option value="1600">1600 × 900</option>
+<option value="2560">2560 × 1440</option>
+</select>
+<button id="zoom">ดูขนาดจริง 1:1</button>
+<output id="scale"></output>
+<button id="full">เต็มจอ</button>
+<a href="index.html">กลับเดโมหลัก</a>
+</header>
+<main><div id="screen"><iframe title="ต้นแบบเมนูเกม" src="index.html#manual"></iframe></div></main>
+<script>
+const viewport=document.querySelector("main"),screenBox=document.querySelector("#screen"),demo=document.querySelector("iframe");
+const sizeMenu=document.querySelector("#size"),toggle=document.querySelector("#zoom");
+let actual=false;
+const picker=document.querySelector("#pageSelect");
+window.addEventListener("message",e=>{
+ if(e.source!==demo.contentWindow || !e.data?.demoPage)return;
+ if(e.data.menu){
+  picker.replaceChildren();
+  for(const [key,labels] of Object.entries(e.data.menu)){
+   const group=document.createElement("optgroup");
+   group.label=labels[0];
+   labels.slice(1).forEach((name,i)=>group.append(new Option(labels[0]+" · "+name,key+"/"+i)));
+   picker.append(group);
+  }
+ }
+ picker.value=e.data.demoPage+"/"+e.data.tab;
+});
+picker.onchange=()=>{
+ demo.contentWindow.postMessage({navigate:picker.value},"*");
+ demo.focus();
+};
+demo.addEventListener("load",()=>demo.contentWindow.postMessage("list-pages","*"));
+function fit(){
+ const width=Number(sizeMenu.value),height=width*9/16;
+ const scale=actual?1:Math.min(viewport.clientWidth/width,viewport.clientHeight/height,1);
+ demo.width=width;demo.height=height;
+ demo.style.transform="scale("+scale+")";
+ screenBox.style.width=Math.floor(width*scale)+"px";
+ screenBox.style.height=Math.floor(height*scale)+"px";
+ document.querySelector("#scale").textContent=actual?"ขนาดจริง 100%":"พอดีจอ "+Math.round(scale*100)+"%";
+ toggle.textContent=actual?"ย่อให้พอดีจอ":"ดูขนาดจริง 1:1";
+}
+sizeMenu.onchange=fit;
+toggle.onclick=()=>{actual=!actual;fit()};
+document.querySelector("#full").onclick=()=>{actual=false;fit();viewport.requestFullscreen()};
+new ResizeObserver(fit).observe(viewport);
+fit();
+</script>
+</html>
