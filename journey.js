@@ -1,7 +1,5 @@
 // Standalone demo. All player data stays in the current browser.
-const chapters = ["สารานุกรม","ภารกิจ","เครื่องมือทดสอบวัตถุดิบ","ร้านค้าและคลัง","ฝึก Job","โรงหลอม","ความสำเร็จ","ตลาดกลาง"];
-const journal = btn("B　สารานุกรม",()=>go("Book",0),"",app);
-journal.id="journal";
+const chapters = ["สารานุกรม","ภารกิจ","เครื่องมือทดสอบวัตถุดิบ","ร้านของชำ","ฝึก Job","โรงหลอม","ความสำเร็จ","ตลาดกลาง"];
 const locations=["ป่าไผ่เขียว","เหมืองเมฆาคราม","นครเมฆาคราม"];
 const goods=["เขี้ยวหมาป่า","เหล็กดำ","แก่นวายุ","หญ้าน้ำค้าง","กระบี่วายุ","โอสถคืนปราณ"];
 const prices=[12,15,40,6,135,18];
@@ -18,17 +16,17 @@ const records=[
  ["เคล็ดบำเพ็ญ","กายามังกร","เพิ่มพลังชีวิตตามระดับเคล็ดที่ใช้งาน",2,[12]],
  ["โอสถ",goods[5],"ปรุงจากหญ้าน้ำค้าง 2 ต้น",2,[4],5],
  ["วิชายุทธ์","ฟันเมฆา","ท่ากระบี่พื้นฐาน ปลดล็อกกระบี่ร่ายรำและเกราะปราณ",2,[12]],
- ["ภูมิสถาน",locations[0],"แนวไผ่ริมลำธาร มีทั้งสมุนไพรและสัตว์อสูร",0,[0,1,4]],
- ["สำนัก","สำนักกระบี่","ถ่ายทอดกระบวนท่ากระบี่และการเดินปราณ",2,[10,7]],
- ["บุคคลสำคัญ","ช่างหลิน","รับหลอมอาวุธและสอนศิษย์ใหม่",2,[6]],
+ ["แผนที่",locations[0],"แนวไผ่ริมลำธาร มีทั้งสมุนไพรและสัตว์อสูร",0,[0,1,18,4]],
+ ["แผนที่","สำนักกระบี่","แหล่งเรียนเคล็ดประจำสำนักและรับงานศิษย์",2,[15,7]],
+ ["แผนที่",locations[2],"จุดรวมร้านค้า คลังส่วนตัว และโรงหลอม เลือกบริการจากแผนที่เมือง",2,[6,9]],
  ["สมบัติวิเศษ","หยกประจำสำนัก","หลักฐานแห่งการผ่านบททดสอบช่างหลิน",2,[13]],
- ["เคล็ดบำเพ็ญ","กระบี่วายุ","เพิ่มความเร็วโจมตีตามระดับเคล็ดที่ใช้งาน",2,[10]],
+ ["เคล็ดบำเพ็ญ","กระบี่วายุ","เพิ่มความเร็วโจมตีตามระดับเคล็ดที่ใช้งาน",2,[12]],
 ];
-const fresh=()=>({bag:Array(6).fill(0),bank:Array(6).fill(0),gold:120,quest:0,kills:0,boss:0,
- seen:[0,6,7,8,10,11,12,13,15],craft:[0,0],rank:Array(7).fill(0),job:1,xp:0,main:5,exp:0,
- active:0,training:1,books:[1250,1074],title:"",orders:[],nodes:[],gear:false});
-const saveKey="linyue.journey.1";
-let hero=fresh(),place=0,entry=0,category="ทั้งหมด",query="",trade=0,chosen=0,formula=0;
+const fresh=()=>({bag:[3,8,2,7,0,3],bank:Array(6).fill(0),gold:620,quest:0,kills:0,boss:0,
+ seen:[0,6,7,8,10,11,12,13,15],craft:[0,0],rank:[2,1,0,0,0,0,0],job:1,xp:35,main:5,exp:62,
+ active:0,training:1,books:[1250,1074],title:"",orders:[],boards:[[],[]],gear:false});
+const saveKey="linyue.journey.v2";
+let hero=fresh(),place=0,entry=16,category="มอนสเตอร์",query="",trade=0,chosen=0,formula=0;
 try {
  const data=JSON.parse(localStorage.getItem(saveKey));
  if(data){ hero=data.hero; slots=data.slots; }
@@ -43,9 +41,9 @@ function finish(msg){
 }
 function reveal(id){if(!hero.seen.includes(id)) hero.seen.push(id);}
 function obtain(i,n=1){hero.bag[i]+=n;reveal(records.findIndex(r=>r[5]===i));}
-function travel(i){place=i;go("Book",2);}
+function travel(i){if(i===2)return go("Map",1);place=i;go("Book",2);}
 function readEntry(i){
- entry=i;category="ทั้งหมด";query="";go("Book",0);
+ openGuide(i);
 }
 const handlers=[];
 function action(label,fn,on=false,off=false){
@@ -65,46 +63,18 @@ function layout(title,body,aside){
 }
 function journey(){
  handlers.length=0;
- const group=[0,1,6].includes(tab)?[1,0,6]:[3,5,7].includes(tab)?[3,5,7]:[tab];
+ const group=[0,1,6].includes(tab)?[1,0,6]:[tab];
  $("art").dataset.title=tab===2?"ทดสอบ":chapters[tab];
  group.forEach(i=>btn(chapters[i],()=>go("Book",i),tab===i?"on":"",tabs));
- if(tab===4)btn("จัดช่องลัด",()=>go("K",1),"",tabs);
- tabs.insertAdjacentHTML("beforeend",`<span class="jstatus">${hero.title||"หลินเยว่"}　·　หลอมกายา ขั้นกลาง ${hero.main}　 Job ${hero.job}　 ◆ ${hero.gold} ตำลึง</span>`);
- btn("เริ่มใหม่",()=>dialog("เริ่มการทดลองใหม่","ล้างเฉพาะข้อมูลทดลองในคัมภีร์และช่องลัด?",[["ยืนยัน",()=>{
- hero=fresh();slots=skills.map((_,i)=>i);place=chosen=formula=trade=0;finish("เริ่มต้นใหม่");
+ if([5,7].includes(tab))btn("กลับเข้าเมือง",()=>go("Map",1),"",tabs);if(tab===4)btn("จัดช่องลัด",()=>go("K",1),"",tabs);
+ tabs.insertAdjacentHTML("beforeend",`<span class="jstatus">${hero.title||"หลินเยว่"}　·　หลอมกายา ขั้นกลาง ${hero.main}　 Job ${swordLevel()}　 ◆ ${hero.gold} ตำลึง</span>`);
+ btn("เริ่มใหม่",()=>dialog("เริ่มการทดลองใหม่","ล้างข้อมูลทดลอง V2 ทุกหน้า รวมถึงของและช่องลัด?",[["ยืนยัน",()=>{
+ resetGuide();hero=fresh();slots=skills.map((_,i)=>i);place=chosen=formula=trade=0;finish("เริ่มต้นใหม่");
  }]]),"",tabs);
  $("tips").textContent="Q ภารกิจ　·　B สารานุกรม　·　ข้อมูลทดลองบันทึกในเบราว์เซอร์　·　Esc ย้อนกลับ";
  [catalog,quest,explore,shop,jobTree,forge,awards,market][tab]();
 }
-function catalog(){
- const cats=["ทั้งหมด",...new Set(records.map(r=>r[0]))];
- const [kind,name,desc,loc,refs,item]=records[entry];
- const seen=hero.seen.includes(entry);
- const shortcut={6:5,9:5,10:4,13:1}[entry];
- const art={5:"core_wolf",6:"wpn_sword",10:"sk_cloud_slash"}[entry];
- layout("คัมภีร์หมื่นสรรพสิ่ง　"+hero.seen.length+" / "+records.length,
- `<div class="jtools"><select id="jcat">${cats.map(c=>`<option ${category===c?"selected":""}>${c}</option>`).join("")}</select>
- <input id="jsearch" placeholder="ค้นหาชื่อหรือหมวด" aria-label="ค้นหาคัมภีร์"></div>
- <div class="jgrid">${records.map(([k,n],i)=>action(`<small>${k}</small><br>${hero.seen.includes(i)?n:"???  ·  "+locations[records[i][3]]}`,()=>{entry=i;render()},i===entry)).join("")}</div>`,
- `<small>${kind}　/　${seen?"ค้นพบแล้ว":"ยังไม่ค้นพบ"}</small><h2>${seen?name:"???"}</h2>
- ${art&&seen?icon(art):""}<p>${seen?desc:"สำรวจแหล่งที่ระบุ หรือรับสิ่งของเพื่อบันทึกข้อมูล"}</p>
- ${item!=null?row("ในกระเป๋า",hero.bag[item]):""}
- ${row("ถิ่นที่พบ",locations[loc])}
- ${action("แผนที่โลก",()=>go("Map",0))}
- ${shortcut!=null?action(chapters[shortcut],()=>go("Book",shortcut)):""}
- ${kind==="เคล็ดบำเพ็ญ"?action("บำเพ็ญ",()=>{main.dataset.manual=entry===8?"1":"0";go("N",0)}):""}
- <p>รายการที่เกี่ยวข้อง</p>${refs.map(link).join("")}`);
- const filter=()=>{
-  let count=0;
-  main.querySelectorAll(".jgrid button").forEach((b,i)=>{
-   const [k,n]=records[i]; b.hidden=!(category==="ทั้งหมด"||category===k)||!(k+n).includes(query.trim());
-   if(!b.hidden)count++;
-  });
-  main.querySelector(".jgrid").classList.toggle("empty",!count);
- };
- $("jsearch").value=query; $("jsearch").oninput=e=>{query=e.target.value;filter()};
- $("jcat").onchange=e=>{category=e.target.value;filter()};filter();
-}
+function catalog(){atlasView()}
 function quest(){
  const q=hero.quest;
  layout("บันทึกการเดินทาง　·　กระบี่เล่มแรก",
@@ -112,12 +82,12 @@ function quest(){
  <blockquote>“${["อยากได้กระบี่คู่กายหรือ? ลองหาเหล็กดำกับเขี้ยวหมาป่ามา แล้วข้าจะสอนหลอมเอง","เตรียมเขี้ยวหมาป่า 2 ชิ้น เหล็กดำ 3 ก้อน และแก่นวายุ 1 ชิ้น แล้วหลอมกระบี่ที่โรงหลอม","กระบี่เล่มนี้เป็นของเจ้า เก็บหยกชิ้นนี้ไว้เป็นหลักฐานด้วย"][q]}”</blockquote>
  ${q===0?action("รับภารกิจ",()=>{hero.quest=1;finish("รับภารกิจแล้ว")},true):
  q===1?action("ส่งงานให้ช่างหลิน",()=>{hero.quest=2;hero.gold+=100;reveal(14);finish("ได้รับหยกและ 100 ตำลึง")},true,!hero.craft[0]):link(14)}
- ${action("ซื้อวัตถุดิบ",()=>go("Book",3))}${action("เปิดโรงหลอม",()=>go("Book",5))}`,
+ ${action("ซื้อวัตถุดิบ",()=>go("Book",3))}${action("พบช่างหลิน",()=>talkTown(2))}`,
  `<h2>${["พร้อมรับ","กำลังทำ","เสร็จแล้ว"][q]}</h2>${row("หลอมกระบี่วายุ",Math.min(1,hero.craft[0])+" / 1")}
  <p>รางวัล　100 ตำลึง + หยกประจำสำนัก</p><p>แหล่งวัตถุดิบ</p>${[2,3,5].map(link).join("")}`);
 }
 function gain(){
- hero.exp=Math.min(100,hero.exp+10);hero.xp+=25;hero.books[hero.training]+=13;
+ hero.exp=hero.main===9?Math.min(100,hero.exp+10):hero.exp+10;hero.xp+=25;hero.books[hero.training]+=13;
  if(hero.exp>=100 && hero.main<9){hero.exp-=100;hero.main++}
  if(hero.xp>=100){hero.xp-=100;hero.job++}
 }
@@ -129,39 +99,23 @@ function explore(){
  locations.map((n,i)=>action(n,()=>travel(i),place===i)).join("")+
  `<div class="jvista v${place}"><strong>${locations[place]}</strong></div>`+
  acts.map(([label,i,n,id])=>action(label,()=>{
-  if(id===0)hero.kills++;if(id===1)hero.boss++;
-  reveal(id);obtain(i,n);gain();finish("ได้รับ "+goods[i]+" × "+n+"　·　Main +10　Job +25　เคล็ด +13");
+  if(id===0)hero.kills++;
+  if(id===1){
+    if(remainingBoss(id))return say("รอบอสเกิดอีก "+remainingBoss(id)+" วินาที");
+    hero.boss++;journalData().respawn[id]=Date.now()+30000;
+  }
+  reveal(id);obtain(i,n);if(id===0||id===1)creditDrop(id,i);gain();finish("ได้รับ "+goods[i]+" × "+n+"　·　Main +10　Job +25　เคล็ด +13");
  },false,id===1&&hero.kills<2)).join("")+
  (place===2?[1,3,5,7].map(i=>action(chapters[i],()=>go("Book",i))).join(""):"")+
  (place===0?row("ล่าหมาป่าเพื่อเปิดบอส",Math.min(2,hero.kills)+" / 2"):""),
- progress()+goods.slice(0,4).map((n,i)=>row(n,hero.bag[i])).join("")+action("ไปโรงหลอม",()=>go("Book",5),true));
+ progress()+goods.slice(0,4).map((n,i)=>row(n,hero.bag[i])).join("")+action("เข้าเมือง",()=>go("Map",1),true));
 }
 function progress(){
  const v=hero.books[hero.training];
- return meter("Main · ขั้นกลาง "+hero.main,hero.exp)+meter("Job Lv."+hero.job,hero.xp)+meter(["กระบี่วายุ","กายามังกร"][hero.training]+" Lv."+Math.floor(v/100),v%100);
+ return meter("Main · ขั้นกลาง "+hero.main,hero.exp)+meter("Job Lv."+swordLevel(),hero.xp)+meter(["กระบี่วายุ","กายามังกร"][hero.training]+" Lv."+Math.floor(v/100),v%100);
 }
-function inventory(){
- return goods.map((n,i)=>row(action(n,()=>{trade=i;render()},trade===i),hero.bag[i]+"　/　"+hero.bank[i])).join("");
-}
-function shop(){
- const i=trade,p=prices[i],v=Math.floor(p*.6);
- layout("ร้านช่างหลิน　　　　　　　　กระเป๋า / คลัง",inventory(),
- `<h2>${goods[i]}</h2>${row("ราคาซื้อ / ขาย",p+" / "+v)}
- ${action("ซื้อ 1",()=>{hero.gold-=p;obtain(i);finish("ซื้อแล้ว")},true,hero.gold<p)}
- ${action("ขาย 1",()=>{hero.gold+=v;hero.bag[i]--;finish("ขายแล้ว")},false,!hero.bag[i])}
- <p>คลังส่วนตัว</p>
- ${action("ฝาก",()=>{hero.bag[i]--;hero.bank[i]++;finish()},false,!hero.bag[i])}
- ${action("ถอน",()=>{hero.bank[i]--;hero.bag[i]++;finish()},false,!hero.bank[i])}
- <p>${action("เปิดตลาด",()=>go("Book",7))}${action("ดูแหล่งที่มา",()=>readEntry(records.findIndex(r=>r[5]===i)))}</p>
- ${i===4?action(hero.gear?"ถอดกระบี่":"สวมกระบี่",()=>{hero.bag[4]+=hero.gear?1:-1;hero.gear=!hero.gear;finish()},true,!hero.gear&&!hero.bag[4]):""}`);
-}
-function market(){
- const i=trade,p=Math.floor(prices[i]*.8);
- layout("ตลาดจำลอง　·　เลือกของเพื่อตั้งขาย",inventory(),
- `<h2>${goods[i]}　× ${hero.bag[i]}</h2>${action("ตั้งขาย "+p+" ตำลึง",()=>{hero.bag[i]--;hero.orders.push(i);finish()},true,!hero.bag[i]||hero.orders.length>=3)}
- <p>รายการของฉัน　${hero.orders.length} / 3</p>`+
- hero.orders.map((g,j)=>row(goods[g],action("จำลองขาย",()=>{hero.orders.splice(j,1);hero.gold+=Math.floor(prices[g]*.8);finish("รับเงินแล้ว")})+action("ถอน",()=>{hero.orders.splice(j,1);obtain(g);finish()}))).join(""));
-}
+function shop(){talkTown(0)}
+function market(){vMarket()}
 function forge(){
  const req=recipes[formula],ok=req.every((n,i)=>n<=hero.bag[i]);
  layout("โรงหลอมและเตาโอสถ",
@@ -174,13 +128,13 @@ function forge(){
  ${action(ok?"ผลิต 1 ชิ้น":"วัตถุดิบไม่ครบ",()=>{
  req.forEach((n,i)=>hero.bag[i]-=n);hero.craft[formula]++;obtain(4+formula); finish("ผลิตสำเร็จ");
  },true,!ok)}
- <p>${action("กลับหาช่างหลิน",()=>go("Book",1))}${action("ดูกระเป๋า",()=>{trade=4+formula;go("Book",3)})}</p>`);
+ <p>${action("กลับหาช่างหลิน",()=>go("Book",1))}${action("ดูกระเป๋า",()=>openMaterials())}</p>`);
 }
 function awards(){
- const list=[["ผู้บุกเบิก","สำรวจหนึ่งครั้ง",hero.exp||hero.main>5],["ผู้พิชิตป่าไผ่","ปราบราชาหมาป่า",hero.boss],["ศิษย์ช่างหลิน","ส่งภารกิจกระบี่เล่มแรก",hero.quest===2],["นักปรุงยา","ผลิตโอสถ",hero.craft[1]],["ผู้รอบรู้","ค้นพบครบ 16 รายการ",hero.seen.length===records.length]];
+ const list=[["ผู้บุกเบิก","สำรวจหนึ่งครั้ง",hero.kills||hero.main>5],["ผู้พิชิตป่าไผ่","ปราบราชาหมาป่า",hero.boss],["ศิษย์ช่างหลิน","ส่งภารกิจกระบี่เล่มแรก",hero.quest===2],["นักปรุงยา","ผลิตโอสถ",hero.craft[1]],["ผู้รอบรู้","ค้นพบครบ "+atlasIds.length+" รายการ",discoveries().size===atlasIds.length]];
  layout("ทำเนียบความสำเร็จ　"+list.filter(a=>a[2]).length+" / "+list.length,
  list.map(([n,d,ok])=>row(n+"　·　"+d,action(ok?hero.title===n?"ถอดฉายา":"ใช้ฉายา":"ยังไม่สำเร็จ",()=>{hero.title=hero.title===n?"":n;finish()},hero.title===n,!ok))).join(""),
- "<h2>"+(hero.title||"ยังไม่ใช้ฉายา")+"</h2><p>ฉายาจะแสดงบนหัวหน้าคัมภีร์ ไม่มีโบนัสค่าสถานะ</p>"+row("หมาป่าที่ล่า",hero.kills)+row("จ้าวอสูร",hero.boss)+row("ค้นพบแล้ว",hero.seen.length));
+ "<h2>"+(hero.title||"ยังไม่ใช้ฉายา")+"</h2><p>ฉายาจะแสดงบนหัวหน้าคัมภีร์ ไม่มีโบนัสค่าสถานะ</p>"+row("หมาป่าที่ล่า",hero.kills)+row("จ้าวอสูร",hero.boss)+row("ค้นพบแล้ว",discoveries().size));
 }
 const before=[-1,0,1,1,0,4,4];
 const effects=["คลื่นกระบี่แนวตรง","ฟันต่อเนื่อง 3 ครั้ง","กวาดศัตรูรอบตัว","พุ่งฟันเป้าหมาย","สร้างโล่ป้องกัน","ตรึงศัตรู","โจมตีเป้าหมายเดียว"];
@@ -189,7 +143,7 @@ function jobTree(){
  const node=j=>action(icon("sk_"+icons[j])+"<br>"+skills[j]+" "+r[j]+"/3",()=>{chosen=j;render()},i===j);
  layout("ผังวิชา　·　แต้ม Job คงเหลือ "+left,
  '<div class="jtree">'+[0,1,4,2,3,5,6].map(node).join("")+"</div>"+
- action("คืนแต้ม",()=>{r.fill(0);finish()})+action("จัดช่องลัด",()=>go("K",1))+action("ฝึกเคล็ดวิชา",()=>go("N",0)),
+ action("คืนแต้ม",()=>{dialog("คืนแต้มวิชา","คืนแต้ม Job ของทุกท่า?",[["ยืนยัน",()=>{r.fill(0);finish()}]])})+action("จัดช่องลัด",()=>go("K",1))+action("ฝึกเคล็ดวิชา",()=>go("N",0)),
  `<h2>${skills[i]}　${r[i]} / 3</h2><p>${effects[i]}</p>
  ${row(i===4?"โล่":"พลังท่า",r[i]?100+r[i]*20+"%":"ยังไม่เรียน")}
  <p>${p<0?"วิชาตั้งต้น":"ต้องมี "+skills[p]+" ระดับ 2"}</p>
@@ -202,7 +156,7 @@ function jobTree(){
 }
 function syncHud(){
  const v=hero.books[hero.training];
- $("hud").contentWindow.postMessage({type:"training",hp:stats().hp,qi:stats().QI,main:hero.main,exp:hero.exp,xp:hero.xp,job:hero.job,dragon:hero.training===1,name:hero.training?"กายามังกร":"กระบี่วายุ",v,slots:slots.map(i=>[skills[i],src["sk_"+icons[i]],hero.rank[i]])},"*");
+ $("hud").contentWindow.postMessage({type:"training",ui:window.hudState?.(),hp:stats().hp,qi:stats().QI,main:hero.main,exp:hero.exp,xp:hero.xp,job:swordLevel(),dragon:hero.training===1,name:hero.training?"กายามังกร":"กระบี่วายุ",v,slots:hudSkills()},"*");
 }
 $("hud").addEventListener("load",syncHud);
 function enableSlotDrag(){
@@ -230,10 +184,10 @@ const branches=[
 const pointLimit=9;
 // Demo tuning only. Each bonus is counted once, from the active manual.
 const arts=[
- {origin:"สำนักกระบี่", nature:"ปราณหยิน · อ่อนพลิ้ว", affinity:"ฟันเมฆา · กระบี่ร่ายรำ",
+ {origin:"สำนักกระบี่", nature:"สายคล่องตัว", affinity:"ฟันเมฆา · กระบี่ร่ายรำ",
   growth:{ASPD:1,HIT:2,QI:3}, passive:"ลมตามคม",
   effect:n=>"โจมตีด้วยกระบี่ครบ 3 ครั้งใน 5 วิ เพิ่มความเร็วโจมตี "+n+"% นาน 4 วิ"},
- {origin:"วิชานอกสำนัก", nature:"ปราณหยาง · แข็งแกร่ง", affinity:"เกราะปราณ · กระบี่ตรึงร่าง",
+ {origin:"วิชานอกสำนัก", nature:"สายกายา", affinity:"เกราะปราณ · กระบี่ตรึงร่าง",
   growth:{HP:12,ATK:1,QI:2}, passive:"เกล็ดมังกร",
   effect:n=>"เมื่อ HP ต่ำกว่า 40% ลดความเสียหายที่ได้รับ "+n+"% นาน 5 วิ"}
 ];
@@ -241,51 +195,66 @@ const power=lv=>lv>=15?12:lv>=10?8:lv>=5?4:0;
 function stats(active=hero.active,lv=Math.floor(hero.books[active]/100)){
  const s={HP:500,ATK:100+(hero.gear?18:0),ASPD:150,HIT:100,QI:141,CRIT:5};
  for(const [key,rate] of Object.entries(arts[active].growth))s[key]+=rate*lv;
- for(const id of hero.nodes){
+ window.gearBonus?.(s);for(const id of hero.boards[active]){
   const [,stat,bonus]=branches[id%6];
   s[stat]+=bonus;
  }
  return {...s,atk:s.ATK,hp:s.HP};
 }
+const passiveSteps=[500,1000,1500]
+const viewedStep=[]
 function manuals(){
- handlers.length=0;
- const current=hero.active, i=Number(main.dataset.manual||current);
- const level=Math.floor(hero.books[i]/100), name=bookNames[i], art=arts[i];
- const status=j=>[j===current?"ใช้งาน":"",j===hero.training?"กำลังฝึก":""].filter(Boolean).join(" · ")||"เรียนแล้ว";
- const keys=["HP","QI","ATK","HIT","ASPD"];
- const compare=j=>{
-  const a=stats(),b=stats(j);
-  return `<small>ค่ารวมเมื่อเปลี่ยนจาก ${bookNames[current]}</small><h2>${bookNames[j]} · Lv.${Math.floor(hero.books[j]/100)}</h2>`+
-   keys.map(k=>row(k,a[k]+" → "+b[k]+(a[k]===b[k]?"":` <span class="${b[k]>a[k]?"plus":"minus"}">(${b[k]>a[k]?"+":""}${b[k]-a[k]})</span>`))).join("")+
-   `<p>${arts[current].passive} → ${arts[j].passive}</p><small>${arts[j].effect(power(Math.floor(hero.books[j]/100)))}</small>`;
- };
- const next=[5,10,15].find(x=>x>level);
- const total=stats(i), pct=hero.books[i]%100;
- main.className="journey library";
- main.innerHTML=`<section><h2>เคล็ดที่เรียนแล้ว</h2>
- ${bookNames.map((n,j)=>action(`<i class="bookIcon b${j}"></i><span>${n}<small>Lv.${Math.floor(hero.books[j]/100)} · ${status(j)}</small></span>`,()=>{main.dataset.manual=j;render()},i===j)).join("")}
- <div class="bookHint">ชี้เคล็ดอื่นเพื่อเทียบกับ<br>เคล็ดที่ใช้งานอยู่</div></section>
- <article><h2>${name}</h2><small>${art.origin}　·　${art.nature}</small>
- <div class="scrollArt art${i}"></div>
- ${meter("ระดับ "+level+"　→　"+(level+1),pct)}
- <small>ต้องใช้ EXP เคล็ดอีก ${100-pct} เพื่อเลื่อนระดับ</small>
- <div class="bookActions">${action(i===current?"ใช้งานอยู่":"ใช้งาน",()=>{hero.active=i;finish("ใช้ "+name)},false,i===current)}
- ${action(i===hero.training?"กำลังฝึก":"เริ่มฝึก",()=>{hero.training=i;finish("ส่ง EXP ให้ "+name)},true,i===hero.training)}</div></article>
- <aside><h2>ผลเมื่อเดินปราณ</h2>
- <table><thead><tr><th>โบนัส</th><th>Lv.${level}</th><th>Lv.${level+1}</th><th>เพิ่ม</th><th>รวมเมื่อใช้</th></tr></thead><tbody>
- ${Object.entries(art.growth).map(([k,v])=>`<tr><th>${k}</th><td>+${v*level}</td><td>+${v*(level+1)}</td><td>+${v}</td><td>${total[k]}</td></tr>`).join("")}
- </tbody></table>
- <h3>${art.passive}　<small>ผลพิเศษตัวอย่าง</small></h3>
- <p>${art.effect(power(level))}</p>
- <small>${next?"ระดับ "+next+" เพิ่มเป็น "+power(next)+"%":"ผลพิเศษถึงขั้นสูงสุด"}　·　คูลดาวน์ 15 วิ</small>
- <div class="affinity">ท่าที่เข้ากัน　${art.affinity}</div>
- </aside><footer>กำลังฝึก　<strong>${bookNames[hero.training]}</strong>　·　ระดับ ${Math.floor(hero.books[hero.training]/100)}　 ${hero.books[hero.training]%100}%
- ${action("ทดลองฝึก +13 EXP",()=>{gain();finish(hero.exp===100?"กลับสนามเพื่อทะลวงขั้น":"เพิ่ม Main 10 · Job 25 · เคล็ด 13")})}</footer>
- <div id="bookCompare" role="tooltip" hidden>${compare(1-current)}</div>`;
- const tip=$("bookCompare");
- const other=main.querySelectorAll("section button")[1-current];
- other.onmouseenter=other.onfocus=()=>{tip.hidden=false};
- other.onmouseleave=other.onblur=()=>{tip.hidden=true};
+ handlers.length=0
+ const active=hero.active, training=hero.training
+ const i=Number(main.dataset.manual||active),art=arts[i],name=bookNames[i]
+ const value=hero.books[i],unlocked=passiveSteps.filter(n=>value>=n).length
+ const focus=viewedStep[i]??Math.max(0,unlocked-1)
+ const status=j=>[j===active?'<b>ใช้งานอยู่</b>':'',j===training?'<em>กำลังฝึก</em>':''].filter(Boolean).join('　')||'เรียนแล้ว'
+ const traits=['เพิ่มความเร็วโจมตี ความแม่นยำ และปราณ','เพิ่มพลังชีวิต พลังโจมตี และปราณ']
+ const list=bookNames.map((n,j)=>action('<i class="bookIcon b'+j+'"></i><span>'+n+'<small>'+status(j)+'</small></span>',()=>{main.dataset.manual=j;render()},j===i)).join('')
+ const change=action(i===active?'ใช้งานอยู่':'ใช้เคล็ดนี้',()=>{hero.active=i;finish('ใช้ '+name)},i!==active,i===active)
+ const practice=action(i===training?'กำลังฝึก':'เริ่มฝึก',()=>{hero.training=i;finish('กำลังฝึก '+name)},i!==training&&i===active,i===training)
+ const points=[[166,345],[425,235],[195,78]]
+ const names=i?['เกล็ดแรก','กายาแกร่ง','เกราะมังกร']:['สัมผัสลม','คมวายุ','พายุไร้เงา']
+ const emblems=i?['sk_sword_shield','sk_sword_bind','core_golem']:['sk_cloud_slash','sk_sword_dance','sk_sword_storm']
+ const iconAt=j=>'<img src="assets/'+emblems[j]+'.png" alt="">'
+ const path=['M 307 454 C 304 392 166 427 166 345','M166 345 C166 228 425 352 425 235','M425 235 C425 96 195 223 195 78']
+ const progress=j=>Math.min(1,Math.max(0,(value-(passiveSteps[j-1]||0))/(passiveSteps[j]-(passiveSteps[j-1]||0))))
+ const lines=path.map((d,j)=>'<path d="'+d+'" stroke="#4a6154" stroke-width="3"/><path d="'+d+'" pathLength="100" stroke="url(#stream)" stroke-width="4" stroke-dasharray="'+progress(j)*100+' 100"/><path d="'+d+'" pathLength="100" stroke="#e4c789" stroke-linecap="round" stroke-width="7" stroke-dasharray=".1 19.9"/>').join('')
+ const svg='<svg viewBox="0 0 600 480" fill="none" aria-hidden="true"><defs><linearGradient id="stream"><stop stop-color="#61dac2"/><stop offset="1" stop-color="#fae39d"/></linearGradient></defs>'+lines+'<circle cx="307" cy="454" r="8" fill="#eac578" stroke="#fff6c5" stroke-width="3"/></svg>'
+ const nodes=points.map(([x,y],j)=>{
+ const id=handlers.push(()=>{viewedStep[i]=j;render()})-1
+ return '<button data-act="'+id+'" data-step="'+j+'" aria-pressed="'+(focus===j)+'" class="pathOrb '+(j<unlocked?'awakened':'sealed')+'" style="left:'+x+'px;top:'+y+'px">'+iconAt(j)+'<span>'+names[j]+'<small>'+(j<unlocked?'ปลดล็อกแล้ว':j===unlocked?'จุดถัดไป':'ยังไม่ปลดล็อก')+'</small></span></button>'
+ }).join('')
+ const reached=focus<unlocked
+ const stateText=reached?(focus===unlocked-1?(active===i?'กำลังส่งผล':'ปลดล็อกแล้ว'):'ผ่านแล้ว'):focus===unlocked?'จุดถัดไป':'ยังไม่ปลดล็อก'
+ const effect=art.effect(power(passiveSteps[focus]/100))
+ const remaining=passiveSteps[focus]-value
+ const hint=reached?(focus<unlocked-1?'ผลที่แรงกว่าจะแทนที่ผลเดิม':active===i?'ทำงานอัตโนมัติเมื่อเข้าเงื่อนไข':'ใช้เคล็ดนี้เพื่อให้ผลทำงาน'):(training===i?'ฝึกอีก '+remaining+' หน่วยเพื่อปลดล็อกอัตโนมัติ':'เลือกเริ่มฝึกเคล็ดนี้เพื่อไปยังจุดถัดไป')
+ const bar=unlocked===3?'ฝึกครบทุกจุดแล้ว':meter((training===i?'กำลังฝึก · ':'ความคืบหน้า · ')+names[unlocked],Math.floor(progress(unlocked)*100))
+ main.className='manualPage'
+ main.innerHTML='<section><h2>คัมภีร์ของข้า</h2>'+list+'<div class="manualInfo"><small>เคล็ดที่เลือก</small><h3>'+name+'</h3><p>'+traits[i]+'</p>'+action('ดูค่าสถานะ',()=>show(i,true))+'</div></section>'+
+ '<article><header><h2>'+name+'</h2><small>'+art.origin+'　·　'+art.nature+'</small></header>'+
+ '<div class="pathMap"><div class="scrollArt art'+i+'"></div>'+svg+nodes+'</div><div class="pathProgress">'+bar+'</div></article>'+
+ '<aside><h2>ผลติดตัว</h2><div class="passiveIcon">'+iconAt(focus)+'</div><h3>'+art.passive+' · '+names[focus]+'</h3><strong>'+stateText+'</strong><p>'+effect+'</p><small>คูลดาวน์ 15 วินาที</small><div class="pathHint">'+hint+'</div><footer>'+change+practice+'</footer></aside><div id="bookCompare" role="tooltip" hidden></div>'
+
+ const tip=$('bookCompare')
+ function show(j,sticky=false){
+ const now=stats(),next=stats(j)
+ const body=['HP','QI','ATK','DEF','ASPD','HIT','CRIT'].map((k,index)=>{
+ const sign=k==='CRIT'?'%':''
+ return row(['พลังชีวิต','ปราณ','พลังโจมตี','พลังป้องกัน','ความเร็วโจมตี','แม่นยำ','คริติคอล'][index],j!==active&&next[k]!==now[k]?now[k]+sign+' → <span class="'+(next[k]>now[k]?'plus':'minus')+'">'+next[k]+sign+'</span>':next[k]+sign)
+ }).join('')
+ const heading=j===active?'ค่าสถานะปัจจุบัน':bookNames[active]+' → '+bookNames[j]
+ if(sticky){tip.hidden=true;dialog(heading,body);return}
+ tip.innerHTML='<h2>'+heading+'</h2>'+body
+ tip.hidden=false
+ }
+ main.querySelectorAll('section > button').forEach((b,j)=>{
+ b.onmouseenter=b.onfocus=()=>{if(j!==active)show(j)}
+ b.onmouseleave=b.onblur=()=>tip.hidden=true
+ b.oncontextmenu=e=>{e.preventDefault();show(j,true)}
+ })
 }
 
 let point=0,zoom=1;
@@ -293,9 +262,9 @@ function meridians(){
  handlers.length=0;
  const [label,key,bonus]=branches[point%6];
  const rank=Math.floor(point/6)+1;
- const has=id=>hero.nodes.includes(id);
+ const has=id=>hero.boards[hero.active].includes(id);
  const used=has(point), blocked=rank>1&&!has(point-6);
- const remaining=pointLimit-hero.nodes.length;
+ const remaining=pointLimit-hero.boards[hero.active].length;
  const previous=$("meridianPort");
  const offset=previous?[previous.scrollLeft,previous.scrollTop]:[0,0];
  main.className="journey meridians";
@@ -304,22 +273,22 @@ function meridians(){
   return `<button class="orbPoint ${has(id)?"lit":""} ${id===point?"chosen":""}" style="left:${(x-201)*2}px;top:${(y-109)*2}px" data-point="${id}" title="${n} ${l+1} · ${k} +${v}" aria-label="${n} ${l+1}" aria-pressed="${has(id)}"></button>`;
  }).join("")).join("");
  main.innerHTML=`<div class="portFrame"><div id="meridianPort"><div id="zoomSpace"><div id="meridianBoard">${dots}</div></div></div>
- <div class="zoomControls">${action("−",()=>scaleBy(-.25))} ${action("100%",()=>scaleBy(1-zoom))} ${action("+",()=>scaleBy(.25))}</div></div>
- <aside><h2>ตันเถียน　·　เส้นลมปราณ</h2>
+ <div class="zoomControls">${action("−",()=>scaleBy(-.25))} ${action(Math.round(zoom*100)+"%",()=>scaleBy(1-zoom))} ${action("+",()=>scaleBy(.25))}</div></div>
+ <aside><h2>ตันเถียน　·　${bookNames[hero.active]}</h2>
  ${row("แต้มคงเหลือ",remaining+" / "+pointLimit)}
  <p>${label}　·　จุดที่ ${rank} / 3</p>
  ${row(key,stats()[key]+" → "+(stats()[key]+(used?-bonus:bonus)))}
  <p>${used?(has(point+6)?"คืนจุดถัดไปก่อน":"เปิดแล้ว · คืนได้ 1 แต้ม"):blocked?"เปิดจุดที่ "+(rank-1)+" ก่อน":remaining?"ใช้ 1 แต้ม":"แต้มไม่พอ"}</p>
  ${action(used?"คืนจุดนี้":"เปิดจุด",()=>{
- hero.nodes=used?hero.nodes.filter(v=>v!==point):hero.nodes.concat(point);finish();
+ hero.boards[hero.active]=used?hero.boards[hero.active].filter(v=>v!==point):hero.boards[hero.active].concat(point);finish();
  },true,used?has(point+6):blocked||!remaining)}
- ${action("คืนทั้งหมด",()=>{hero.nodes=[];finish()},false,!hero.nodes.length)}
+ ${action("คืนทั้งหมด",()=>{dialog("คืนแต้มทั้งหมด",bookNames[hero.active]+" · ผังอื่นจะคงเดิม",[["ยืนยัน",()=>{hero.boards[hero.active]=[];finish()}]])},false,!hero.boards[hero.active].length)}
  <p><small>เลือกจุดจากกลางผังออกไปตามเส้น<br>ใช้ล้อเมาส์ซูม แล้วลากเพื่อเลื่อนผัง</small></p></aside>`;
  const port=$("meridianPort"), board=$("meridianBoard");
  function scaleBy(delta){
   const x=(port.scrollLeft+port.clientWidth/2)/zoom,y=(port.scrollTop+port.clientHeight/2)/zoom;
   zoom=Math.max(1,Math.min(2,zoom+delta));
-  const w=port.clientWidth, h=port.clientHeight;
+  main.querySelectorAll(".zoomControls button")[1].textContent=Math.round(zoom*100)+"%"; const w=port.clientWidth, h=port.clientHeight;
   const fit=Math.min(w/780,h/636);
   board.style.transform="translateX("+((w-780*fit)*zoom/2)+"px) scale("+(zoom*fit)+")";
   $("zoomSpace").style.cssText="width:"+w*zoom+"px;height:"+h*zoom+"px";
@@ -351,3 +320,10 @@ if(parent!==window){
  });
  sendScreens();
 }
+
+
+
+
+
+
+

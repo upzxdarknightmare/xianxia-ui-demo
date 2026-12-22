@@ -28,9 +28,9 @@ main:fullscreen{background:#061311}
 <button id="zoom">ดูขนาดจริง 1:1</button>
 <output id="scale"></output>
 <button id="full">เต็มจอ</button>
-<a href="play.html">กลับเดโมหลัก</a>
+<a href="index.html">กลับเดโมหลัก</a>
 </header>
-<main><div id="screen"><iframe title="ต้นแบบเมนูเกม" src="play.html#manual"></iframe></div></main>
+<main><div id="screen"><iframe title="ต้นแบบเมนูเกม" src="index.html#manual"></iframe></div></main>
 <script>
 const viewport=document.querySelector("main"),screenBox=document.querySelector("#screen"),demo=document.querySelector("iframe");
 const sizeMenu=document.querySelector("#size"),toggle=document.querySelector("#zoom");
@@ -71,4 +71,3 @@ new ResizeObserver(fit).observe(viewport);
 fit();
 </script>
 </html>
-

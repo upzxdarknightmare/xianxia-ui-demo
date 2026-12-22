@@ -1,4 +1,5 @@
 const src = {
+  Valley: "assets/CloudValley.png",
   D: "assets/D.png",
   Guild: "assets/Guild.png",
   Sect: "assets/Sect.png",
@@ -40,9 +41,9 @@ function resize() {
 onresize = resize;
 resize();
 const pages = {
-  D: ["ตัวละคร", "อุปกรณ์", "ค่าสถานะ"],
+  D: ["ตัวละคร", "ตัวละคร"],
   N: ["บำเพ็ญ", "เคล็ดวิชา", "ตันเถียน"],
-  K: ["วิชายุทธ์", "ผังวิชา", "จัดช่องลัด"],
+  K: ["วิชายุทธ์", "ผังวิชา"],
   Sect: ["สำนัก", "สำนักกระบี่", "ระดับศิษย์", "ภารกิจ", "ร้านค้าสำนัก"],
   Guild: ["กิลด์", "ภาพรวม", "สมาชิก", "กิจกรรม", "คลัง", "บริจาค"],
   Friends: ["เพื่อน", "เพื่อน", "ปาร์ตี้", "คำขอ", "บล็อก"],
@@ -151,6 +152,7 @@ modal.onclick = (e) => {
   if (e.target === modal) dismiss();
 };
 function go(k, t = prev[k] ?? 0, save = true) {
+  if(k==="Book"&&t===4){k="K";t=0} if(k==="K")t=0; if(k==="Book" && t===3 && window.talkTown)return talkTown(0);
   $("toast").textContent = "";
   dismiss();
   if (historyStack.length > 100) historyStack.shift();
@@ -167,18 +169,24 @@ function field() {
   historyStack = [];
   render();
 }
-$("windowSize").onclick=()=>{largeMenus=!largeMenus;render()};
+let expandedMenu=false;
+$("windowSize").onclick=()=>{expandedMenu=!expandedMenu;updateFrame()};
+function updateFrame(){
+  document.body.classList.toggle("expandedMenu", expandedMenu);
+  $("windowSize").textContent=expandedMenu?"ย่อหน้าต่าง":"ขยายหน้าต่าง";
+  $("windowSize").setAttribute("aria-pressed",String(expandedMenu));
+}
 $("close").onclick = field;
 $("open").onclick = () => go("D", 0);
 let largeMenus=true, fashion=false;
-function render() {
+function render() { document.querySelector(".hoverBox")?.remove();
   const full=page!=="Field" && largeMenus;
   document.body.classList.toggle("wideMenu",full);
   $("windowSize").hidden=page==="Field";
   $("art").dataset.title=pages[page]?.[0] ?? "คัมภีร์";
   $("art").dataset.page=page;
   if(parent!==window)parent.postMessage({demoPage:page,tab:page==="Field"?0:tab},"*");
-  $("windowSize").textContent=full?"เทียบกรอบเดิม":"ขยายหน้าต่าง";
+  updateFrame();
   document.querySelectorAll("#art > .cut").forEach((n) => n.remove());
   let playing = page === "Field";
   $("art").hidden = playing;
@@ -197,11 +205,12 @@ function render() {
   $("tips").textContent = playing
     ? "I หรือ U เปิดหน้ารวม　·　ต้นแบบทดลองเมนู"
     : "I / U ตัวละคร　 N บำเพ็ญ　 M ตันเถียน　 K วิชา　 G กิลด์　 F เพื่อน　 J แผนที่　 H จุดกด　 Esc กลับ";
-  $("hud").hidden = !playing;
+  $("hud").hidden = false;
+  $("hud").inert = !playing;
   $("help").hidden = playing;
   $("open").hidden = true;
   $("tips").textContent = playing
-    ? "กดรูปสมาธิหน้าชื่อหลินเยว่ แล้วคลิกภาพวิชา"
+    ? "คลิกพ่อค้าเฉินเพื่อสนทนา　·　J  แผนที่เมือง　·　I  กระเป๋า"
     : $("tips").textContent;
   if (page === "N" && !full) {
     $("hud").hidden = false;
@@ -220,13 +229,13 @@ function render() {
     $("help").hidden=true;
     $("tips").textContent="N  เคล็ดวิชา　　 M  ตันเถียน　　 B  สารานุกรม　　 Esc  ย้อนกลับ";
   }
-  if ($("journal")) $("journal").hidden = page === "Book";
+  if ($("fieldLinks")) $("fieldLinks").hidden=!playing;
   if (page !== "N" || tab !== 0) main.dataset.manual = "";
-  if (playing) {
+  if (playing) { $("tips").hidden=window.hudState?.().showTips===false;
     $("hud").focus();
     return;
   }
-  window.focus();
+  window.focus();$("tips").hidden=false;
   nav.replaceChildren();
   tabs.replaceChildren();
   main.replaceChildren();
@@ -251,17 +260,12 @@ function render() {
     b.title = pages[k][0];
     b.setAttribute("aria-label", b.title);
   });
-  for(const [title,index] of [["ภารกิจ",1],["สารานุกรม",0]]){
-    const current=page==="Book" && (tab===index || (index===0 && tab===6));
-    btn(title,()=>go("Book",index),"bookLink"+(current?" on":""),nav);
-  }
-  if(page==="Book")return journey();
+  window.badges?.();window.journalNav?.();if(page==="Book")return journey();
   pages[page]
     .slice(1)
     .forEach((s, i) => btn(s, () => go(page, i), i === tab ? "on" : "", tabs));
-  if (page === "K") btn("ฝึก Job", () => go("Book", 4), "", tabs);
-  if (page === "D") btn("คลังและร้านค้า", () => go("Book", 3), "", tabs);
-  if (page === "N") return tab ? meridians() : manuals();
+  if(page==="K")btn("ฝึกในสนาม",()=>travel(0),"",tabs);
+  if(window.renderV2?.())return; if (page === "N") return tab ? meridians() : manuals();
   draw();
   if(page==="K" && tab===1) enableSlotDrag();
   if(full && !main.classList.contains("custom")) fitArtwork();
@@ -283,13 +287,13 @@ function fitArtwork(){
    Sect:[["ภารกิจ","Sect",2],["ร้านค้าสำนัก","Sect",3],["ฝึก Job","Book",4]],
    Guild:[["สมาชิก","Guild",1],["กิจกรรม","Guild",2],["เพื่อน","Friends",0]],
    Friends:[["ปาร์ตี้","Friends",1],["คำขอ","Friends",2],["กิลด์","Guild",0]],
-   Map:[["ภารกิจ","Book",1],["สารานุกรม","Book",0]],
+   Map:tab===1?[]:[["ภารกิจ","Book",1],["สารานุกรม","Book",0]],
    Events:[["ตารางบอส","Events",2],["แผนที่","Map",0],["ภารกิจ","Book",1]]
   };
   for(const [label,key,index] of related[page]||[]){
     if(key!==page || index!==tab)btn(label,()=>go(key,index),"",links);
   }
-  btn("จุดที่กดได้　H",()=>{hint=!hint;render()},hint?"on":"",links);
+  if(page==="Map"&&tab===1)window.cityFooter?.(links);btn("จุดที่กดได้　H",()=>{hint=!hint;render()},hint?"on":"",links);
   main.className="artPage";
   main.append(heading,sheet,links);
 }
@@ -496,7 +500,7 @@ function draw() {
       spot(510, 211, 190, 164, "นครเมฆาคราม", () => go("Map", 1));
       break;
     case "Map1":
-      area("City", 226, 197, 1224, 514, 0, 8, 1214, 512);
+      area("City", 226, 197, 1224, 514, 0, 8, 1214, 512); window.cityTargets?.();
       break;
     case "Guild1":
       area("Guild", 309, 337, 820, 382, 0, 47, 930, 437);
@@ -652,8 +656,8 @@ onkeydown = (e) => {
   let k = e.key.toLowerCase();
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (k === "escape") {
-    if (modal.children.length) dismiss();
-    else if (historyStack.length) go(...historyStack.pop(), false);
+    if (modal.children.length) {dismiss();if(page==="Field")$("hud").focus()}
+    else if(page==="Book"&&tab===0&&guideTrail.length)guideBack();else if (historyStack.length) go(...historyStack.pop(), false);
     else if (page === "Field") go("D", 0);
     else field();
     return;
@@ -696,11 +700,14 @@ $("help").onclick = () =>
     ],
   );
 window.addEventListener("message", (e) => {
-  if (e.source !== $("hud").contentWindow || page !== "Field") return;
-  if (e.data === "cultivation") go("N", 0);
+  if (e.source !== $("hud").contentWindow || page !== "Field" || modal.children.length) return;
+  if(e.data==="party-menu")go("Friends",1);else if(e.data==="cultivation"){ main.dataset.manual=hero.training;go("N",0) }
   else if (e.data === "break") breakPreview();
   else if (/^key-[qbnumkjifg]$/.test(e.data))
     window.dispatchEvent(
       new KeyboardEvent("keydown", { key: e.data.slice(4) }),
     );
 });
+
+
+

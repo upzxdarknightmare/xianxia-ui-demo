@@ -1,0 +1,141 @@
+.guide header button {
+  min-width: 0;
+  padding: 7px 16px;
+}
+.guide header small {
+  margin-left: auto;
+}
+.guide .atlasNav button span {
+  overflow-wrap: anywhere;
+}
+.guide .atlasNav small {
+  margin-top: 4px;
+}
+.guide .guideTop,
+.guide .guideTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.guide .guideTop,
+.guideTabs {
+  margin-bottom: 15px;
+}
+.guide .guideTop button,
+.guide .guideTabs button {
+  padding: 6px 10px;
+  font-size: 18px;
+}
+.guide .guideTabs button {
+  flex: 1;
+}
+.guide aside {
+  padding: 16px 21px;
+}
+.guide aside > * {
+  flex-shrink: 0;
+}
+.guide aside > .vline {
+  padding: 7px 0;
+}
+.guide aside > button {
+  justify-content: center;
+}
+.guide aside > button:has(.atlasThumb) {
+  justify-content: flex-start;
+}
+.guide aside h3 {
+  margin-top: 12px;
+}
+.guide aside > p {
+  font-size: 18px;
+}
+.guide aside footer {
+  padding-top: 10px;
+}
+.guide .beastStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.guide .atlasStage {
+  height: 330px;
+}
+.guide article p {
+  margin: 12px 0;
+}
+.guide .atlasStage .beast16,
+.guide .atlasStage .beast17 {
+  bottom: 14px;
+}
+.guide .undiscovered > * {
+  filter: brightness(0);
+  opacity: 0.75;
+}
+.guide .atlasStage > img {
+  height: auto;
+  max-height: 205px;
+  object-fit: contain;
+}
+.guide .guideTop small {
+  color: #e5c381;
+}
+.guide .sourceNote {
+  color: #b1cebf;
+  margin-top: 18px;
+}
+.lunge {
+  animation: guideLeap 1.55s infinite;
+}
+.howl {
+  animation: guideHowl 1.8s infinite;
+}
+@keyframes guideLeap {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-28px);
+  }
+  50% {
+    transform: translate(50px, -30px);
+  }
+  62% {
+    transform: translate(56px, 0);
+  }
+}
+@keyframes guideHowl {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  38%,
+  60% {
+    transform: rotate(-12deg);
+  }
+}
+
+.guide aside > button:has(.atlasThumb) {
+  padding: 3px 8px;
+  margin: 2px 0;
+}
+.guide aside .atlasThumb {
+  width: 40px;
+  height: 40px;
+}
+.guide aside .atlasThumb > img,
+.guide aside .atlasThumb > svg {
+  max-width: 38px;
+  max-height: 38px;
+}
+.guide aside .guideTop {
+  margin-bottom: 9px;
+}
+.guide .atlasStage > img,
+.guide .atlasStage > svg {
+  outline: 2px solid var(--frame);
+  outline-offset: 5px;
+  border-radius: 8px;
+}
