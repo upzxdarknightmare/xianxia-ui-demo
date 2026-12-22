@@ -1,0 +1,27 @@
+﻿ลำดับ,หมวด,ภาพ,ชื่อเสนอ,ตำแหน่งที่ใช้,ราคา 1 ภาพ (บาท),ขอบเขต
+1,UI,กรอบหลักพร้อมพื้น,UI_LY_Window.png,1,,UI
+2,UI,กรอบแผงย่อย,UI_LY_Panel.png,3,,UI
+3,UI,เส้นคั่น,UI_LY_Divider.png,9,,UI
+4,UI,พื้นเมนูซ้ายปกติ,UI_LY_Menu.png,10,,UI
+5,UI,พื้นเมนูซ้ายเลือกอยู่,UI_LY_MenuSelected.png,1,,UI
+6,UI,พื้นปุ่มทั่วไป,UI_LY_Button.png,9,,UI
+7,UI,พื้นปุ่มเลือกอยู่,UI_LY_ButtonSelected.png,3,,UI
+8,UI,พื้นช่องค้นหา,UI_LY_Search.png,1,,UI
+9,UI,พื้นช่องสวมใส่,UI_LY_EquipmentSlot.png,12,,UI
+10,UI,พื้นช่องกระเป๋า,UI_LY_BagSlot.png,40,,UI
+11,UI,รางความจุ,UI_LY_CapacityTrack.png,1,,UI
+12,UI,เนื้อแถบความจุ,UI_LY_CapacityFill.png,1,,UI
+13,UI,กรอบวงรีพร้อมลายเมฆ,UI_LY_PortraitFrame.png,1,,UI
+14,UI,จุดแจ้งเตือน,UI_LY_Notification.png,3,,UI
+15,รายละเอียด,กรอบรายละเอียด,UI_LY_Inspect.png,1,,รายละเอียด
+16,รายละเอียด,ขอบรูผนึก,UI_LY_Socket.png,1,,รายละเอียด
+17,HUD,แผงสถานะตัวละคร,UI_LY_PlayerHUD.png,1,,HUD
+18,HUD,วงกรอบตัวละคร,UI_LY_PortraitRing.png,1,,HUD
+19,HUD,ป้ายระดับ,UI_LY_LevelPlate.png,1,,HUD
+20,HUD,ราง HP / QI,UI_LY_Meter.png,2,,HUD
+21,HUD,เนื้อหลอด HP / QI,UI_LY_MeterFill.png,2,,HUD
+22,HUD,กรอบปุ่มฝึก,UI_LY_Training.png,1,,HUD
+23,HUD,ช่องระดับ 1–9,UI_LY_Rank.png,9,,HUD
+24,Hotbar,กรอบแถบลัด,UI_LY_Hotbar.png,1,,Hotbar
+25,Hotbar,ช่องลัดและพื้นที่ปุ่มกด,UI_LY_Shortcut.png,10,,Hotbar
+26,Hotbar,กรอบเลือกช่อง,UI_LY_ShortcutFocus.png,1,,Hotbar
