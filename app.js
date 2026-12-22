@@ -1,5 +1,5 @@
 const src = {
-  Valley: "assets/CloudValley.png",
+  Valley: "assets/CloudValleyGame.png",
   D: "assets/D.png",
   Guild: "assets/Guild.png",
   Sect: "assets/Sect.png",
@@ -192,7 +192,7 @@ function render() { document.querySelector(".hoverBox")?.remove();
   $("art").hidden = playing;
   $("open").hidden = !playing;
   $("scene").innerHTML = cut(
-    playing ? "Field" : "D",
+    "Valley",
     0,
     0,
     1672,

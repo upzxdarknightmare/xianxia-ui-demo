@@ -60,7 +60,8 @@
       left: 50%;
       width: 1670px;
       height: 942px;
-      background: url(assets/Field.png) center/cover;
+      background: #123122 url(assets/CloudValleyGame.png) center top/cover no-repeat;
+      image-rendering: pixelated;
       transform-origin: center;
       overflow: hidden;
       --gold: #ffda85;
@@ -704,6 +705,13 @@
     #book {
       background: #c19b4b;
     }
+    #world > * { image-rendering:auto }
+    .hudTrim { position:absolute; background:url(assets/Field.png) no-repeat; background-size:1670px 942px; pointer-events:none }
+    .hudMap { top:17px;right:20px;width:134px;height:159px;background-position:-1516px -17px;clip-path:polygon(9% 0,91% 0,100% 7%,100% 94%,90% 100%,10% 100%,0 94%,0 7%) }
+    .hudChat {left:20px;bottom:21px;width:350px;height:153px;background-position:-20px -768px;border-radius:11px}
+    .hudTools {right:21px;bottom:21px;width:316px;height:76px;background-position:-1333px -845px;border-radius:10px}
+    .hudBelt {left:584px;bottom:21px;width:502px;height:76px;background-position:-584px -845px;border-radius:10px}
+    .hudLocation {position:absolute;left:50%;transform:translateX(-50%);top:14px;padding:4px 42px;color:#f8d48a;font-size:19px;background:#021b18ee;border:3px double #b0884c;border-radius:8px}
   </style>
   <header>
     <b>G　/　ระดับหลอมกายา</b>
@@ -713,6 +721,11 @@
   </header>
   <main>
     <div id="world" class="C">
+      <div class="hudTrim hudChat" aria-hidden="true"></div>
+      <div class="hudTrim hudMap" aria-hidden="true"></div>
+      <div class="hudTrim hudTools" aria-hidden="true"></div>
+      <div class="hudTrim hudBelt" aria-hidden="true"></div>
+      <div class="hudLocation">ลานฝึกยุทธ์</div>
       <div id="me" class="plate">
         <div
           class="orb"
