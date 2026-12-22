@@ -1,30 +1,80 @@
 <!doctype html>
-<html lang="th">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>หลินเยว่ · เมนูรวม D</title>
-    <link rel="stylesheet" href="style.css?v=2" />
-  </head>
-  <body>
-    <div id="app">
-      <div id="scene"></div>
-      <iframe id="hud" title="สนามฝึก" src="hud.html?v=8"></iframe>
-      <div id="art">
-        <button id="windowSize" hidden></button>
-        <div id="nav"></div>
-        <div id="tabs"></div>
-        <div id="body"></div>
-        <button id="close" class="spot" aria-label="กลับสนาม"></button>
-      </div>
-      <button id="open" hidden>U　เปิดเมนูตัวละคร</button>
-      <div id="tips"></div>
-      <button id="help" title="วิธีทดลอง">?　วิธีลอง</button>
-      <div id="modal"></div>
-      <div id="toast"></div>
-    </div>
-    <link rel="stylesheet" href="journey.css?v=8">
-    <script src="app.js?v=8"></script>
-    <script src="journey.js?v=8"></script>
-  </body>
-</html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หลินเยว่ · คลังภาพ Concept Art</title>
+<meta name="description" content="สำรวจภาพออกแบบหน้าจอหลินเยว่ ตั้งแต่ตัวละคร การบำเพ็ญ จนถึงเมืองและการซื้อขาย">
+<script>if(location.hash==='#manual')location.replace('play.html#manual')</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#11302c,transparent 60%),#071514;color:#f0eddb;font:16px/1.55 Tahoma,sans-serif;min-height:100vh}
+main{width:min(96%,1640px);margin:auto;padding:17px 1% 30px}
+header,nav,.meta,.tools,.brand,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.meta{justify-content:space-between}header{padding-bottom:15px;border-bottom:1px solid #beac7738}
+.brand b{color:#efce91;font-size:25px}small,.brand span,footer{color:#a2bdb3;font-size:14px}
+.brand span{letter-spacing:2px;border-left:1px solid #ae946d;padding-left:14px}
+a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer;border:1px solid transparent;background:none;padding:7px 12px;border-radius:4px}
+button:hover,a:hover,button:focus-visible,a:focus-visible{color:#ffe1a0;background:#1a4037}
+.primary{border:1px solid #bf985b;background:#154438;color:#ffe1a0;padding-inline:22px}
+nav{gap:6px;padding:14px 0}nav button{color:#bcd1c9}nav button[aria-pressed=true]{color:#f8db9d;background:#173e35;border-color:#987d4a}
+section{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:20px}
+#stage{aspect-ratio:16/9;display:block;position:relative;padding:0;background:#04100f;overflow:hidden;cursor:zoom-in;border:1px solid #937545}
+#stage img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#stage:fullscreen{background:#020606;aspect-ratio:auto;border:none}
+aside{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5f735f #0a1b19;position:absolute;inset:0;padding-right:6px}
+.rail{position:relative}aside button{width:100%;display:flex;text-align:left;align-items:center;gap:12px;padding:8px;color:#c6d5ca;border-bottom-color:#345046;border-radius:2px;margin-bottom:3px;line-height:1.4}
+aside button[aria-current=true]{background:#193c33;border-color:#bc9b64;color:#ffe2a9}
+aside img{width:98px;aspect-ratio:16/9;object-fit:cover;background:#0c2420}
+aside small{display:block;font-size:12px;color:#ab997a}
+h1{font-size:21px;font-weight:500;margin:0}.meta{padding:14px 0}.tools button,.tools a{border:1px solid #425951;color:#efdaaf}
+footer{border-top:1px solid #34473c;padding-top:12px}
+@media(max-width:980px){section{grid-template-columns:1fr;gap:0}.rail{height:255px}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));align-content:start}nav{gap:2px}nav button,a,button{padding:5px 7px}header,.tools{gap:6px}body{font-size:14px}.brand span{font-size:12px}footer{font-size:12px}}
+</style></head>
+<body><main>
+<header><div class="brand"><b>หลินเยว่</b><span>UI CONCEPT ART</span></div>
+<div class="tools"><a href="artist/">คู่มือนักวาด</a><a href="artist/hybrid/">HD × Pixel</a><a class="primary" href="play.html">ทดลองเล่นเดโม</a></div></header>
+<nav id="groups" aria-label="หมวดภาพ"></nav>
+<section><div>
+<a id="stage" target="_blank" rel="noopener" title="เปิดต้นฉบับ"><img id="hero" src="assets/D.png" alt="หน้าตัวละครแบบ D" fetchpriority="high"></a>
+<div class="meta"><div aria-live="polite"><small id="counter"></small><h1 id="heading"></h1></div><div class="tools"><button id="previous" aria-label="ภาพก่อนหน้า">←</button><button id="next" aria-label="ภาพถัดไป">→</button><button id="full">เต็มจอ</button><a id="original" target="_blank" rel="noopener">เปิดภาพต้นฉบับ</a></div></div>
+</div><div class="rail"><aside id="strip" aria-label="รายการภาพ"></aside></div></section>
+<footer><span>ภาพร่างสำหรับเปรียบเทียบการจัดวาง รายละเอียดบางส่วนต่างจากเดโม</span><span>ใช้ปุ่ม ← → เพื่อเปลี่ยนภาพ</span></footer>
+</main>
+<script>
+const groups=['ทั้งหมด','ตัวละคร','อุปกรณ์และการผนึก','บำเพ็ญและวิชายุทธ์','สังคมและกิจกรรม','โลกและการค้า']
+const frames=[
+[1,'D','ตัวละคร · แบบ D'],[1,'A','ตัวละคร · แบบ A'],[1,'B','อุปกรณ์และกระเป๋า · แบบ B'],[1,'C','กระเป๋า · แบบ C'],[1,'E','ตัวละคร · แบบ E'],[1,'Stats','ค่าสถานะ'],[1,'Fashion','แฟชั่น'],
+[2,'Core','รายละเอียดแก่นผนึก'],[2,'Socket','เลือกช่องผนึก'],[2,'Seal','ตัวอย่างก่อนผนึก'],[2,'Sealed','ตัวอย่างหลังผนึก'],[2,'14-Forge','โรงหลอม'],[2,'15-Result','ผลการหลอม'],
+[3,'N','คัมภีร์บำเพ็ญ'],[3,'N2','รายการเคล็ดวิชา'],[3,'Train','ฝึกเคล็ดวิชา'],[3,'Break','ทะลวงขั้น'],[3,'M','ตันเถียน'],[3,'M2','เส้นทางตันเถียน'],[3,'K','ผังวิชายุทธ์'],[3,'04-K2','ผังวิชาแบบคัมภีร์'],
+[4,'Sect','สำนัก'],[4,'Guild','กิลด์'],[4,'Friends','เพื่อน'],[4,'Events','กิจกรรม'],
+[5,'Field','HUD สนามฝึก'],[5,'Map','แผนที่ภูมิภาค'],[5,'City','แผนที่เมือง'],[5,'20-Stall','ตั้งร้าน'],[5,'21-Trade','แลกเปลี่ยน'],[5,'Settings','ตั้งค่า']]
+const byId=id=>document.getElementById(id), strip=byId('strip'),stage=byId('stage')
+const url=([,key])=>(['D','Fashion','N','N2','Train','Break','M','M2','K','Sect','Guild','Friends','Events','Field','Map','City'].includes(key)?'assets/':'concepts/')+key+'.png'
+let current,active=0,shown=[]
+function display(i){
+ current=(i+shown.length)%shown.length
+ const frame=shown[current], [group,key,name]=frame
+ byId('hero').src=stage.href=byId('original').href=url(frame)
+ byId('hero').alt=byId('heading').textContent=name
+ byId('counter').textContent=groups[group]+'　·　'+(current+1)+' / '+shown.length
+ Array.from(strip.children).forEach((b,n)=>b.setAttribute('aria-current',n===current))
+ const selected=strip.children[current]
+ if(selected.offsetTop<strip.scrollTop||selected.offsetTop+selected.offsetHeight>strip.scrollTop+strip.clientHeight)strip.scrollTop=selected.offsetTop
+ history.replaceState(null,'',location.pathname+location.search+'#art-'+key)
+}
+function filter(id,initial=0){
+ active=id;shown=frames.filter(([n])=>!active||n===id)
+ Array.from(byId('groups').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===id))
+ strip.replaceChildren()
+ shown.forEach((frame,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<img alt="" loading="lazy" decoding="async" fetchpriority="low" src="'+url(frame)+'"><span><small>'+String(i+1).padStart(2,'0')+'</small>'+frame[2]+'</span>'
+ b.onclick=()=>display(i);strip.append(b)
+ })
+ strip.scrollTop=0;display(initial)
+}
+groups.forEach((title,i)=>{const b=document.createElement('button');b.textContent=title+(i?'':' · '+frames.length);b.onclick=()=>filter(i);byId('groups').append(b)})
+byId('previous').onclick=()=>display(current-1)
+byId('next').onclick=()=>display(current+1)
+byId('full').onclick=()=>stage.requestFullscreen?stage.requestFullscreen():stage.click()
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();display(current+(e.key==='ArrowRight'?1:-1))}})
+filter(0,Math.max(0,frames.findIndex(f=>location.hash==='#art-'+f[1])))
+</script></body></html>
